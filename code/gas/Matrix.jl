@@ -10,12 +10,14 @@ include("Model.jl")
 # x dx = 2/(1-xi)^2 dxi 
 # R dR = 2*b^2/(1-xi)^2 dxi
 
-# -2pi int dR R L[c^2 Dpm/Sigma0] Uqm
-# = -4pi b^2 int_{-1}^{1} dxi/(1-xi)^2 L[c^2 Dpm/Sigma0] Uqm
 function _P_pq(p::Int64, q::Int64, m::Int64, omega::T, model::ModelGas, basis::RadialBasis, nbs::Int64=100) where T
 
     params_basis = basis.params
     b = params_basis.b
+
+    params_model = model.params
+    pref_p = params_model.pref_polytrope
+    exp_p = params_model.exp_polytrope
 
     sum = 0.0
     dxi = 2.0/nbs
@@ -32,17 +34,16 @@ function _P_pq(p::Int64, q::Int64, m::Int64, omega::T, model::ModelGas, basis::R
         dDpmdR = basis._d_Dnl_dR(p, m, R)
         d2DpmdR2 = basis._d2_Dnl_dR2(p, m, R)
 
-        fR = c^2 * Dpm / Sigma0
-        # dfdR = c^2 * (dDpmdR * Sigma0 - Dpm * dSigma0dR)/Sigma0^2
-        dfdR = c^2*dDpmdR/Sigma0 - c^2*(Dpm*dSigma0dR)/Sigma0^2
-        d2fdR2 = c^2*(d2DpmdR2*Sigma0 - dDpmdR*dSigma0dR)/Sigma0^2 - c^2*((dDpmdR*dSigma0dR + Dpm*d2Sigma0dR2)*Sigma0^2 - (Dpm*dSigma0dR)*2*dSigma0dR*Sigma0)/Sigma0^4
+        fR = pref_p*exp_p*Sigma0^(exp_p-2)* Dpm
+        dfdR = pref_p*exp_p* ((exp_p-2)*Sigma0^(exp_p-3)*dSigma0dR* Dpm + Sigma0^(exp_p-2)* dDpmdR)
+        d2fdR2 = pref_p*exp_p* (((exp_p-2)*(exp_p-3)*Sigma0^(exp_p-4)*dSigma0dR^2 + (exp_p-2)*Sigma0^(exp_p-3)*d2Sigma0dR2)* Dpm + 2*(exp_p-2)*Sigma0^(exp_p-3)*dSigma0dR* dDpmdR + Sigma0^(exp_p-2)* d2DpmdR2)
 
         L = _L(omega, R, fR, dfdR, d2fdR2, m, model)
         sum += 1.0/(1.0-xi)^2 * L * Uqm
 
     end
     sum *= dxi
-    sum *= -4*pi*b^2
+    sum *= -2*pi*b^2
 
     return sum
 
@@ -72,7 +73,7 @@ function _L_pq(p::Int64, q::Int64, m::Int64, omega::T, model::ModelGas, basis::R
 
     end
     sum *= dxi
-    sum *= -4*pi*b^2
+    sum *= -2*pi*b^2
 
     return sum
 
