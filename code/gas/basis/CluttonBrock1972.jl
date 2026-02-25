@@ -31,11 +31,9 @@
 # phi : sqrt(G/b)
 # sigma : 1/(sqrt(G) b^{3/2})
 
-using Bessels
-
 include("../Basis.jl")
 
-function _phi_CB72(x::Float64, n::Int64, m::int64)
+function _phi_CB72(x::Float64, n::Int64, m::Int64)
 
     if (n==0)
         if (m==0)
@@ -51,7 +49,7 @@ function _phi_CB72(x::Float64, n::Int64, m::int64)
     
 end
 
-function _mu_CB72(x::Float64, n::Int64, m::int64)
+function _mu_CB72(x::Float64, n::Int64, m::Int64)
 
     if (n >= 2)
         return _phi_CB72(x,n,m+1)
@@ -61,7 +59,7 @@ function _mu_CB72(x::Float64, n::Int64, m::int64)
 
 end
 
-function _d_phi_dx_CB72(x::Float64, n::Int64, m::int64)
+function _d_phi_dx_CB72(x::Float64, n::Int64, m::Int64)
 
     if (n==0)
         return -x*_phi_CB72(x,0,m+1)
@@ -73,7 +71,7 @@ function _d_phi_dx_CB72(x::Float64, n::Int64, m::int64)
 
 end
 
-function _d_mu_dx_CB72(x::Float64, n::Int64, m::int64)
+function _d_mu_dx_CB72(x::Float64, n::Int64, m::Int64)
 
     if (n >= 2)
         return _d_phi_dx_CB72(x,n,m+1)
@@ -83,7 +81,7 @@ function _d_mu_dx_CB72(x::Float64, n::Int64, m::int64)
 
 end
 
-function _d2_phi_dx2_CB72(x::Float64, n::Int64, m::int64)
+function _d2_phi_dx2_CB72(x::Float64, n::Int64, m::Int64)
 
     if (n==0)
         return -_phi_CB72(x,0,m+1) -x*_d_phi_dx_CB72(x,0,m+1)
@@ -95,7 +93,7 @@ function _d2_phi_dx2_CB72(x::Float64, n::Int64, m::int64)
 
 end
 
-function _d2_mu_dx2_CB72(x::Float64, n::Int64, m::int64)
+function _d2_mu_dx2_CB72(x::Float64, n::Int64, m::Int64)
 
     if (n >= 2)
         return _d2_phi_dx2_CB72(x,n,m+1)

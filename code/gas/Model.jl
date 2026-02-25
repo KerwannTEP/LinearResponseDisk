@@ -40,9 +40,9 @@ function _Omega0Sq(R::Float64, model::ModelGas)
     pref_p = params.pref_polytrope
     exp_p = params.exp_polytrope
 
-    dpsi0dR = model._d_psi0_dR(R)
-    Sigma0 = model._Sigma0(R)
-    dSigma0dR = model._d_Sigma0_dR(R)
+    dpsi0dR = model._d_psi0_dR(R, params)
+    Sigma0 = model._Sigma0(R, params)
+    dSigma0dR = model._d_Sigma0_dR(R, params)
 
     return 1.0/R * (dpsi0dR + pref_p*exp_p*Sigma0^(exp_p-2) * dSigma0dR)
 
@@ -54,11 +54,11 @@ function _d_Omega0Sq_dR(R::Float64, model::ModelGas)
     pref_p = params.pref_polytrope
     exp_p = params.exp_polytrope
 
-    dpsi0dR = model._d_psi0_dR(R)
-    d2psi0dR2 = model._d2_psi0_dR2(R)
-    Sigma0 = model._Sigma0(R)
-    dSigma0dR = model._d_Sigma0_dR(R)
-    d2Sigma0dR2 = model._d2_Sigma0_dR2(R)
+    dpsi0dR = model._d_psi0_dR(R, params)
+    d2psi0dR2 = model._d2_psi0_dR2(R, params)
+    Sigma0 = model._Sigma0(R, params)
+    dSigma0dR = model._d_Sigma0_dR(R, params)
+    d2Sigma0dR2 = model._d2_Sigma0_dR2(R, params)
 
     return -1.0/R^2 * (dpsi0dR + pref_p*exp_p*Sigma0^(exp_p-2) * dSigma0dR) + 1.0/R * (d2psi0dR2 + pref_p*exp_p * ((exp_p-2)*Sigma0^(exp_p-3) * dSigma0dR^2 -Sigma0^(exp_p-2)* d2Sigma0dR2) )
 
@@ -70,13 +70,13 @@ function _d2_Omega0Sq_dR2(R::Float64, model::ModelGas)
     pref_p = params.pref_polytrope
     exp_p = params.exp_polytrope
 
-    dpsi0dR = model._d_psi0_dR(R)
-    d2psi0dR2 = model._d2_psi0_dR2(R)
-    d3psi0dR3 = model._d3_psi0_dR3(R)
-    Sigma0 = model._Sigma0(R)
-    dSigma0dR = model._d_Sigma0_dR(R)
-    d2Sigma0dR2 = model._d2_Sigma0_dR2(R)
-    d3Sigma0dR3 = model._d3_Sigma0_dR3(R)
+    dpsi0dR = model._d_psi0_dR(R, params)
+    d2psi0dR2 = model._d2_psi0_dR2(R, params)
+    d3psi0dR3 = model._d3_psi0_dR3(R, params)
+    Sigma0 = model._Sigma0(R, params)
+    dSigma0dR = model._d_Sigma0_dR(R, params)
+    d2Sigma0dR2 = model._d2_Sigma0_dR2(R, params)
+    d3Sigma0dR3 = model._d3_Sigma0_dR3(R, params)
 
     line1 = 2.0/R^3 * (dpsi0dR + pref_p*exp_p*Sigma0^(exp_p-2) * dSigma0dR) - 1.0/R^2 * (d2psi0dR2 + pref_p*exp_p * ((exp_p-2)*Sigma0^(exp_p-3) * dSigma0dR^2 -Sigma0^(exp_p-2)* d2Sigma0dR2))
     line2 = -1.0/R^2 * (d2psi0dR2 + pref_p*exp_p * ((exp_p-2)*Sigma0^(exp_p-3) * dSigma0dR^2 -Sigma0^(exp_p-2)* d2Sigma0dR2))
@@ -106,12 +106,14 @@ function _d_kappa0Sq_dR(R::Float64, model::ModelGas)
 end
 
 
-function _L(omega::T, R::Float64, fR::Float64, dfdR::Float64, d2fdR2::Float64, m::Float64, model::ModelGas) where T
+function _L(omega::T, R::Float64, fR::Float64, dfdR::Float64, d2fdR2::Float64, m::Int64, model::ModelGas) where T
 
     # d(Omega^2)/dR = 2 Omega0 dOmega0dR
 
-    Sigma0 = model._Sigma0(R)
-    dSigma0dR = model._d_Sigma0_dR(R)
+    params = model.params
+
+    Sigma0 = model._Sigma0(R, params)
+    dSigma0dR = model._d_Sigma0_dR(R, params)
 
     Omega0 = sqrt(_Omega0Sq(R, model))
     dOmega0dR = _d_Omega0Sq_dR(R, model) / (2.0 * Omega0)

@@ -51,7 +51,7 @@ end
 
 
 
-function _psi_KP(R::Float64, params::ParametersGas)
+function _psi0_KP(R::Float64, params::ParametersGas)
 
     G = params.G
     ad = params.ad
@@ -69,7 +69,7 @@ function _psi_KP(R::Float64, params::ParametersGas)
 
 end
 
-function _d_psi_dR_KP(R::Float64, params::ParametersGas)
+function _d_psi0_dR_KP(R::Float64, params::ParametersGas)
 
     G = params.G
     ad = params.ad
@@ -87,7 +87,7 @@ function _d_psi_dR_KP(R::Float64, params::ParametersGas)
 
 end
 
-function _d2_psi_dR2_KP(R::Float64, params::ParametersGas)
+function _d2_psi0_dR2_KP(R::Float64, params::ParametersGas)
 
     G = params.G
     ad = params.ad
@@ -105,7 +105,7 @@ function _d2_psi_dR2_KP(R::Float64, params::ParametersGas)
 
 end
 
-function _d3_psi_dR3_KP(R::Float64, params::ParametersGas)
+function _d3_psi0_dR3_KP(R::Float64, params::ParametersGas)
 
     G = params.G
     ad = params.ad
@@ -124,7 +124,7 @@ function _d3_psi_dR3_KP(R::Float64, params::ParametersGas)
 end
 
 
-function _Sigma_KP(R::Float64, params::ParametersGas)
+function _Sigma0_KP(R::Float64, params::ParametersGas)
 
     ad = params.ad
     ab = params.ab
@@ -141,7 +141,7 @@ function _Sigma_KP(R::Float64, params::ParametersGas)
 
 end
 
-function _d_Sigma_dR_KP(R::Float64, params::ParametersGas)
+function _d_Sigma0_dR_KP(R::Float64, params::ParametersGas)
 
     ad = params.ad
     ab = params.ab
@@ -158,7 +158,7 @@ function _d_Sigma_dR_KP(R::Float64, params::ParametersGas)
 
 end
 
-function _d2_Sigma_dR2_KP(R::Float64, params::ParametersGas)
+function _d2_Sigma0_dR2_KP(R::Float64, params::ParametersGas)
 
     ad = params.ad
     ab = params.ab
@@ -175,7 +175,7 @@ function _d2_Sigma_dR2_KP(R::Float64, params::ParametersGas)
 
 end
 
-function _d3_Sigma_dR_KP(R::Float64, params::ParametersGas)
+function _d3_Sigma0_dR_KP(R::Float64, params::ParametersGas)
 
     ad = params.ad
     ab = params.ab
