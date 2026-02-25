@@ -7,8 +7,8 @@ include("Model.jl")
 # R -> xi = (x^2-1)/(x^2+1) with x=R/b ; b : basis parameter
 # x^2 = (1+xi)/(1-xi)
 # 2 x dx = (1-xi + 1+xi)/(1-xi)^2 dxi = 2/(1-xi)^2 dxi 
-# x dx = 2/(1-xi)^2 dxi 
-# R dR = 2*b^2/(1-xi)^2 dxi
+# x dx = 1/(1-xi)^2 dxi 
+# R dR = b^2/(1-xi)^2 dxi
 
 function _P_pq(p::Int64, q::Int64, m::Int64, omega::T, model::ModelGas, basis::RadialBasis, nbs::Int64=100) where T
 
@@ -22,17 +22,17 @@ function _P_pq(p::Int64, q::Int64, m::Int64, omega::T, model::ModelGas, basis::R
     sum = 0.0
     dxi = 2.0/nbs
     for i=1:nbs
-        xi = -1.0 + dx*(i-0.5)
+        xi = -1.0 + dxi*(i-0.5)
         R = b * sqrt((1.0+xi)/(1.0-xi))
 
-        Sigma0 = model._Sigma0(R)
-        dSigma0dR = model._d_Sigma0_dR(R)
-        d2Sigma0dR2 = model._d2_Sigma0_dR2(R)
+        Sigma0 = model._Sigma0(R, params_model)
+        dSigma0dR = model._d_Sigma0_dR(R, params_model)
+        d2Sigma0dR2 = model._d2_Sigma0_dR2(R, params_model)
 
-        Uqm = basis._Unl(q, m, R)
-        Dpm = basis._Dnl(p, m, R)
-        dDpmdR = basis._d_Dnl_dR(p, m, R)
-        d2DpmdR2 = basis._d2_Dnl_dR2(p, m, R)
+        Uqm = basis._Unl(R, q, m, params_basis)
+        Dpm = basis._Dnl(R, p, m, params_basis)
+        dDpmdR = basis._d_Dnl_dR(R, p, m, params_basis)
+        d2DpmdR2 = basis._d2_Dnl_dR2(R, p, m, params_basis)
 
         fR = pref_p*exp_p*Sigma0^(exp_p-2)* Dpm
         dfdR = pref_p*exp_p* ((exp_p-2)*Sigma0^(exp_p-3)*dSigma0dR* Dpm + Sigma0^(exp_p-2)* dDpmdR)
@@ -57,14 +57,15 @@ function _L_pq(p::Int64, q::Int64, m::Int64, omega::T, model::ModelGas, basis::R
     sum = 0.0
     dxi = 2.0/nbs
     for i=1:nbs
-        xi = -1.0 + dx*(i-0.5)
+        xi = -1.0 + dxi*(i-0.5)
         R = b * sqrt((1.0+xi)/(1.0-xi))
 
-        Uqm = basis._Unl(q, m, R)
-        dUpmdR = basis._d_Unl_dR(p, m, R)
-        d2UpmdR2 = basis._d2_Unl_dR2(p, m, R)
+        Uqm = basis._Unl(R, q, m, params_basis)
+        Upm = basis._Unl(R, p, m, params_basis)
+        dUpmdR = basis._d_Unl_dR(R, p, m, params_basis)
+        d2UpmdR2 = basis._d2_Unl_dR2(R, p, m, params_basis)
 
-        fR = Uqm
+        fR = Upm
         dfdR = dUpmdR
         d2fdR2 = d2UpmdR2
 

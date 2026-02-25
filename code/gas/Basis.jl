@@ -5,7 +5,6 @@
 
 struct ParametersBasis
 
-    s::Int64
     G::Float64
     b::Float64
 
