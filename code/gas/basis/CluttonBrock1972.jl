@@ -64,7 +64,7 @@ function _d_phi_dx_CB72(x::Float64, n::Int64, l::Int64)
     if (n==0)
         return -x*_phi_CB72(x,0,l+1)
     elseif (n==1)
-        return -x*(_phi_CB72(x,1,l+1) - _phi_CB72(x,0,l+1))
+        return -x*(_phi_CB72(x,1,l+1) - 2*_phi_CB72(x,0,l+1))
     else
         return -x*(_phi_CB72(x,n,l+1) - 2*_phi_CB72(x,n-1,l+1) + _phi_CB72(x,n-2,l+1))
     end
@@ -86,7 +86,7 @@ function _d2_phi_dx2_CB72(x::Float64, n::Int64, l::Int64)
     if (n==0)
         return -_phi_CB72(x,0,l+1) -x*_d_phi_dx_CB72(x,0,l+1)
     elseif (n==1)
-        return -(_phi_CB72(x,1,l+1) - _phi_CB72(x,0,l+1)) -x*(_d_phi_dx_CB72(x,1,l+1) - _d_phi_dx_CB72(x,0,l+1))
+        return -(_phi_CB72(x,1,l+1) - 2*_phi_CB72(x,0,l+1)) -x*(_d_phi_dx_CB72(x,1,l+1) - 2*_d_phi_dx_CB72(x,0,l+1))
     else
         return -(_phi_CB72(x,n,l+1) - 2*_phi_CB72(x,n-1,l+1) + _phi_CB72(x,n-2,l+1)) -x*(_d_phi_dx_CB72(x,n,l+1) - 2*_d_phi_dx_CB72(x,n-1,l+1) + _d_phi_dx_CB72(x,n-2,l+1))
     end
