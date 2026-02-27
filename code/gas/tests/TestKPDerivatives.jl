@@ -1,5 +1,6 @@
 
 include("../models/KuzminPlummer.jl")
+include("../basis/CluttonBrock1972.jl")
 
 using Plots
 using LinearAlgebra
@@ -68,6 +69,105 @@ function main()
     println("----------------------------")
     println("d3Sigma/dR3 [th]  = ", d3SigmadR3_th)
     println("d3Sigma/dR3 [num] = ", d3SigmadR3_num)
+
+    println("============================")
+    println("============================")
+
+    G = 1.0
+    
+    ad = 1.0
+    ab = 0.1
+    ah = 2.0
+
+    Md = 1.0
+    Mb = 0.2
+    Mh = 0.1
+
+    pref_polytrope = 0.5
+    exp_polytrope = 2.0
+    params_model = ParametersGas(G, pref_polytrope, exp_polytrope,
+                                 ad, ab, ah, Md, Mb, Mh)
+    model = ModelGas(_Sigma0_KP, _psi0_KP, 
+                     _d_Sigma0_dR_KP, _d_psi0_dR_KP,
+                     _d2_Sigma0_dR2_KP, _d2_psi0_dR2_KP,
+                     _d3_Sigma0_dR_KP, _d3_psi0_dR3_KP,
+                     params_model)
+
+    dOmegaSqdR_th = _d_Omega0Sq_dR(R, model)
+    OmegaSq_p = _Omega0Sq(R+eps, model)
+    OmegaSq_m = _Omega0Sq(R-eps, model)
+    dOmegaSqdR_num = (OmegaSq_p - OmegaSq_m)/(2*eps)
+    println("dOmegaSq/dR [th]  = ", dOmegaSqdR_th)
+    println("dOmegaSq/dR [num] = ", dOmegaSqdR_num)
+
+    d2OmegaSqdR2_th = _d2_Omega0Sq_dR2(R, model)
+    OmegaSq_p = _Omega0Sq(R+eps, model)
+    OmegaSq_m = _Omega0Sq(R-eps, model)
+    OmegaSq = _Omega0Sq(R, model)
+    d2OmegaSqdR2_num = (OmegaSq_p + OmegaSq_m - 2*OmegaSq)/(eps^2)
+    println("----------------------------")
+    println("d2OmegaSq/dR2 [th]  = ", d2OmegaSqdR2_th)
+    println("d2OmegaSq/dR2 [num] = ", d2OmegaSqdR2_num)
+
+
+    dkappaSqdR_th = _d_kappa0Sq_dR(R, model)
+    kappaSq_p = _kappa0Sq(R+eps, model)
+    kappaSq_m = _kappa0Sq(R-eps, model)
+    dkappaSqdR_num = (kappaSq_p - kappaSq_m)/(2*eps)
+    println("----------------------------")
+    println("dkappaSq/dR [th]  = ", dkappaSqdR_th)
+    println("dkappaSq/dR [num] = ", dkappaSqdR_num)
+
+
+
+    println("============================")
+    println("============================")
+
+    params_basis = ParametersBasis(G, ad)
+    basis = RadialBasis(_Unl_CB72, _d_Unl_dR_CB72, _d2_Unl_dR2_CB72,
+                        _Dnl_CB72, _d_Dnl_dR_CB72, _d2_Dnl_dR2_CB72, 
+                        params_basis)
+
+    p = 3
+    m = 3
+
+    pref_p = params_model.pref_polytrope
+    exp_p = params_model.exp_polytrope
+
+    Sigma0 = model._Sigma0(R, params_model)
+    dSigma0dR = model._d_Sigma0_dR(R, params_model)
+    d2Sigma0dR2 = model._d2_Sigma0_dR2(R, params_model)
+
+    Dpm = basis._Dnl(R, p, m, params_basis)
+    dDpmdR = basis._d_Dnl_dR(R, p, m, params_basis)
+    d2DpmdR2 = basis._d2_Dnl_dR2(R, p, m, params_basis)
+
+    Sigma0_p = model._Sigma0(R+eps, params_model)
+    Dpm_p = basis._Dnl(R+eps, p, m, params_basis)
+    fR_p = pref_p*exp_p*Sigma0_p^(exp_p-2)* Dpm_p
+    Sigma0_m = model._Sigma0(R+eps, params_model)
+    Dpm_m = basis._Dnl(R-eps, p, m, params_basis)
+    fR_m = pref_p*exp_p*Sigma0_m^(exp_p-2)* Dpm_m
+    dfdR_num = (fR_p-fR_m)/(2*eps)
+    dfdR_th = pref_p*exp_p* ((exp_p-2)*Sigma0^(exp_p-3)*dSigma0dR* Dpm + Sigma0^(exp_p-2)* dDpmdR)
+    println("df/dR [th]  = ", dfdR_th)
+    println("df/dR [num] = ", dfdR_num)
+
+
+    Sigma0_p = model._Sigma0(R+eps, params_model)
+    Dpm_p = basis._Dnl(R+eps, p, m, params_basis)
+    fR_p = pref_p*exp_p*Sigma0_p^(exp_p-2)* Dpm_p
+    Sigma0_m = model._Sigma0(R+eps, params_model)
+    Dpm_m = basis._Dnl(R-eps, p, m, params_basis)
+    fR_m = pref_p*exp_p*Sigma0_m^(exp_p-2)* Dpm_m
+    Sigma0 = model._Sigma0(R, params_model)
+    Dpm = basis._Dnl(R, p, m, params_basis)
+    fR = pref_p*exp_p*Sigma0^(exp_p-2)* Dpm
+    d2fRdR2_num = (fR_p + fR_m - 2*fR)/(eps^2)
+    d2fRdR2_th = pref_p*exp_p* ( ( (exp_p-2)*(exp_p-3)*Sigma0^(exp_p-4)*dSigma0dR^2 + (exp_p-2)*Sigma0^(exp_p-3)*d2Sigma0dR2)* Dpm + 2*(exp_p-2)*Sigma0^(exp_p-3)*dSigma0dR* dDpmdR + Sigma0^(exp_p-2)* d2DpmdR2)
+    println("----------------------------")
+    println("d2fR/dR2 [th]  = ", d2fRdR2_th)
+    println("d2fR/dR2 [num] = ", d2fRdR2_num)
 
 
     return nothing

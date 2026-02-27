@@ -54,13 +54,12 @@ function _d_Omega0Sq_dR(R::Float64, model::ModelGas)
     pref_p = params.pref_polytrope
     exp_p = params.exp_polytrope
 
-    dpsi0dR = model._d_psi0_dR(R, params)
     d2psi0dR2 = model._d2_psi0_dR2(R, params)
     Sigma0 = model._Sigma0(R, params)
     dSigma0dR = model._d_Sigma0_dR(R, params)
     d2Sigma0dR2 = model._d2_Sigma0_dR2(R, params)
 
-    return -1.0/R^2 * (dpsi0dR + pref_p*exp_p*Sigma0^(exp_p-2) * dSigma0dR) + 1.0/R * (d2psi0dR2 + pref_p*exp_p * ((exp_p-2)*Sigma0^(exp_p-3) * dSigma0dR^2 -Sigma0^(exp_p-2)* d2Sigma0dR2) )
+    return -_Omega0Sq(R, model)/R + 1.0/R * (d2psi0dR2 + pref_p*exp_p * ((exp_p-2)*Sigma0^(exp_p-3) * dSigma0dR^2 + Sigma0^(exp_p-2)* d2Sigma0dR2) )
 
 end
 
@@ -70,19 +69,20 @@ function _d2_Omega0Sq_dR2(R::Float64, model::ModelGas)
     pref_p = params.pref_polytrope
     exp_p = params.exp_polytrope
 
-    dpsi0dR = model._d_psi0_dR(R, params)
-    d2psi0dR2 = model._d2_psi0_dR2(R, params)
     d3psi0dR3 = model._d3_psi0_dR3(R, params)
     Sigma0 = model._Sigma0(R, params)
     dSigma0dR = model._d_Sigma0_dR(R, params)
     d2Sigma0dR2 = model._d2_Sigma0_dR2(R, params)
     d3Sigma0dR3 = model._d3_Sigma0_dR3(R, params)
 
-    line1 = 2.0/R^3 * (dpsi0dR + pref_p*exp_p*Sigma0^(exp_p-2) * dSigma0dR) - 1.0/R^2 * (d2psi0dR2 + pref_p*exp_p * ((exp_p-2)*Sigma0^(exp_p-3) * dSigma0dR^2 -Sigma0^(exp_p-2)* d2Sigma0dR2))
-    line2 = -1.0/R^2 * (d2psi0dR2 + pref_p*exp_p * ((exp_p-2)*Sigma0^(exp_p-3) * dSigma0dR^2 -Sigma0^(exp_p-2)* d2Sigma0dR2))
-    line3 = 1.0/R * (d3psi0dR3 + pref_p*exp_p * ((exp_p-2)*(exp_p-3)*Sigma0^(exp_p-4)*dSigma0dR^3 + 2*(exp_p-2)*Sigma0^(exp_p-3)*dSigma0dR*d2Sigma0dR2 + (exp_p-2)*Sigma0^(exp_p-3)*dSigma0dR*d2Sigma0dR2 + Sigma0^(exp_p-2)*d3Sigma0dR3) )
+    dOmegaSqdR = _d_Omega0Sq_dR(R, model)
 
-    return line1 + line2 + line3
+    term1 = -2*dOmegaSqdR/R
+    term2 = 1/R * (d3psi0dR3 + pref_p*exp_p * ( (exp_p-2)*(d2Sigma0dR2*Sigma0^(exp_p-3) + (exp_p-3)*dSigma0dR^2*Sigma0^(exp_p-4))* dSigma0dR 
+                                                + 2*(exp_p-2)*dSigma0dR*Sigma0^(exp_p-3)*d2Sigma0dR2 
+                                                + Sigma0^(exp_p-2)*d3Sigma0dR3) )
+
+    return term1 + term2
 
 end
 
@@ -126,7 +126,7 @@ function _L(omega::T, R::Float64, fR::Float64, dfdR::Float64, d2fdR2::Float64, m
 
     pref2 = -Sigma0/Delta
     pref1 = -1.0/R * ((Sigma0+R*dSigma0dR)*Delta - (R*Sigma0)*dDeltadR)/Delta^2
-    pref0 = m^2*Sigma0/(R*Delta) + 2.0*m/(R*tomega) * ((dSigma0dR*Omega0+Sigma0*dOmega0dR)*Delta - (Sigma0*Omega0)*dDeltadR)/Delta^2
+    pref0 = m^2*Sigma0/(R^2*Delta) + 2.0*m/(R*tomega) * ((dSigma0dR*Omega0+Sigma0*dOmega0dR)*Delta - (Sigma0*Omega0)*dDeltadR)/Delta^2
 
     return pref2 * d2fdR2 + pref1 * dfdR + pref0 * fR
 
