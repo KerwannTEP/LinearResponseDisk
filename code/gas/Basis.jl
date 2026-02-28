@@ -24,3 +24,21 @@ struct RadialBasis{T1<:Function, T2<:Function, T3<:Function, T4<:Function, T5<:F
     params::ParametersBasis
 
 end
+
+struct TableBasis
+
+    params::ParametersBasis
+
+    m::Int64
+    nmax::Int64
+    nbxi::Int64
+
+    tab_xi::Array 
+    tab_R::Array 
+
+    tab_Unm::Array
+    tab_Dnm::Array
+    tab_d_Dnm_dR::Array
+    tab_d2_Dnm_dR2::Array
+
+end
