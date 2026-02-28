@@ -19,12 +19,14 @@ function main()
                         _Dnl_CB72, _d_Dnl_dR_CB72, _d2_Dnl_dR2_CB72, 
                         params_basis)
 
-    m = 3
-    nmax = 3
+    m = 2
+    nmax = 30
     nbxi = 500 
     tables_basis = TableBasis(params_basis, m, nmax, nbxi,
                                 zeros(Float64, nbxi),
                                 zeros(Float64, nbxi),
+                                zeros(Float64, nmax+1, nbxi),
+                                zeros(Float64, nmax+1, nbxi),
                                 zeros(Float64, nmax+1, nbxi),
                                 zeros(Float64, nmax+1, nbxi),
                                 zeros(Float64, nmax+1, nbxi),
@@ -44,6 +46,25 @@ function main()
                 frame=:box, xlabel=L"\xi", ylabel=L"U_{n}^{m}")
     display(plt)
     readline()
+
+    tab_dU = tables_basis.tab_d_Unm_dR[n+1, :]
+    tab_dU_fct = basis._d_Unl_dR.(tab_R, Ref(n), Ref(m), Ref(params_basis))
+
+    plt = plot(tab_xi, [tab_dU tab_dU_fct], label=["Table" " Function"], 
+                style=[:solid :dash], c=[:red :black],
+                frame=:box, xlabel=L"\xi", ylabel=L"d(U_{n}^{m})/dR")
+    display(plt)
+    readline()
+
+    tab_d2U = tables_basis.tab_d2_Unm_dR2[n+1, :]
+    tab_d2U_fct = basis._d2_Unl_dR2.(tab_R, Ref(n), Ref(m), Ref(params_basis))
+
+    plt = plot(tab_xi, [tab_d2U tab_d2U_fct], label=["Table" " Function"], 
+                style=[:solid :dash], c=[:red :black],
+                frame=:box, xlabel=L"\xi", ylabel=L"d^2(U_{n}^{m})/dR^2")
+    display(plt)
+    readline()
+
 
     tab_D = tables_basis.tab_Dnm[n+1, :]
     tab_D_fct = basis._Dnl.(tab_R, Ref(n), Ref(m), Ref(params_basis))

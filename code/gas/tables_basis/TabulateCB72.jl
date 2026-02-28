@@ -19,7 +19,7 @@ function fill_tables!(tables_basis::TableBasis)
 
     # Compute phi_{nl}(r)
     dxi = 2.0/nbxi
-    Threads.@threads for ixi=1:nbxi
+    for ixi=1:nbxi
         xi = -1.0 + dxi * (ixi-0.5)
         r = sqrt((1+xi)/(1-xi)) # r = R/b
 
@@ -66,7 +66,7 @@ function fill_tables!(tables_basis::TableBasis)
     
     # Compute dphi/dr
     tab_dphidr = zeros(Float64, nmax+1, 3, nbxi) # l=m,m+1,m+2
-    Threads.@threads for ixi=1:nbxi
+    for ixi=1:nbxi
         r = tab_r[ixi]
 
         for l=m:m+2
@@ -96,7 +96,7 @@ function fill_tables!(tables_basis::TableBasis)
 
     # Compute d2phi/dr2
     tab_d2phidr2 = zeros(Float64, nmax+1, 2, nbxi) # l=m,m+1
-    Threads.@threads for ixi=1:nbxi
+    for ixi=1:nbxi
         r = tab_r[ixi]
 
         for l=m:m+1
@@ -140,7 +140,7 @@ function fill_tables!(tables_basis::TableBasis)
 
     # Compute mu
     tab_munl = zeros(Float64, nmax+1, nbxi) # Only l=m
-    Threads.@threads for ixi=1:nbxi
+    for ixi=1:nbxi
         r = tab_r[ixi]
 
         # n=0,1
@@ -161,7 +161,7 @@ function fill_tables!(tables_basis::TableBasis)
 
     # Compute dmu/dr
     tab_dmudr = zeros(Float64, nmax+1, nbxi) # Only l=m
-    Threads.@threads for ixi=1:nbxi
+    for ixi=1:nbxi
         r = tab_r[ixi]
 
         # n=0,1
@@ -182,7 +182,7 @@ function fill_tables!(tables_basis::TableBasis)
 
     # Compute d2mu/dr2
     tab_d2mudr2 = zeros(Float64, nmax+1, nbxi) # Only l=m
-    Threads.@threads for ixi=1:nbxi
+    for ixi=1:nbxi
         r = tab_r[ixi]
 
         # n=0,1
@@ -230,7 +230,7 @@ function fill_tables!(tables_basis::TableBasis)
 
     # Compute Unl
     tab_Unm = tables_basis.tab_Unm
-    Threads.@threads for ixi=1:nbxi
+    for ixi=1:nbxi
         r = tab_r[ixi]
 
         for n=0:nmax 
@@ -243,10 +243,52 @@ function fill_tables!(tables_basis::TableBasis)
 
     end
 
+    # Compute dUnl/dR
+    tab_d_Unm_dR = tables_basis.tab_d_Unm_dR
+    for ixi=1:nbxi
+        r = tab_r[ixi]
+
+        for n=0:nmax 
+            In = tabIn[n+1]
+            phi = tab_phinl[n+1, 1, ixi] / sqrt(In)
+            dphidr = tab_dphidr[n+1, 1, ixi] / sqrt(In)
+            if (m==0)
+                dUnldx = - sqrt(G/b) * dphidr
+            else
+                dUnldx = - sqrt(G/b) * (m*r^(m-1) * phi + r^m * dphidr)
+            end
+            tab_d_Unm_dR[n+1, ixi] = dUnldx/b
+
+        end
+
+    end
+
+    # Compute d2Unl/dR2
+    tab_d2_Unm_dR2 = tables_basis.tab_d2_Unm_dR2
+    for ixi=1:nbxi
+        r = tab_r[ixi]
+
+        for n=0:nmax 
+            In = tabIn[n+1]
+            phi = tab_phinl[n+1, 1, ixi] / sqrt(In)
+            dphidr = tab_dphidr[n+1, 1, ixi] / sqrt(In)
+            d2phidr2 = tab_d2phidr2[n+1, 1, ixi] / sqrt(In)
+            if (m==0)
+                d2Unldr2 = - sqrt(G/b) * d2phidr2
+            elseif (m==1)
+                d2Unldr2 = - sqrt(G/b) * (2*dphidr + r * d2phidr2)
+            else
+                d2Unldr2 = - sqrt(G/b) * (m*(m-1)*r^(m-2) * phi + 2*m*r^(m-1) * dphidr + r^m * d2phidr2)
+            end
+            tab_d2_Unm_dR2[n+1, ixi] = d2Unldr2/b^2
+
+        end
+
+    end
 
     # Compute Dnl
     tab_Dnm = tables_basis.tab_Dnm
-    Threads.@threads for ixi=1:nbxi
+    for ixi=1:nbxi
         r = tab_r[ixi]
 
         for n=0:nmax 
@@ -262,7 +304,7 @@ function fill_tables!(tables_basis::TableBasis)
 
     # Compute dDnl/dR
     tab_d_Dnm_dR = tables_basis.tab_d_Dnm_dR
-    Threads.@threads for ixi=1:nbxi
+    for ixi=1:nbxi
         r = tab_r[ixi]
 
         for n=0:nmax 
@@ -283,7 +325,7 @@ function fill_tables!(tables_basis::TableBasis)
 
     # Compute d2Dnl/dR2
     tab_d2_Dnm_dR2 = tables_basis.tab_d2_Dnm_dR2
-    Threads.@threads for ixi=1:nbxi
+    for ixi=1:nbxi
         r = tab_r[ixi]
 
         for n=0:nmax 

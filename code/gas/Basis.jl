@@ -37,6 +37,8 @@ struct TableBasis
     tab_R::Array 
 
     tab_Unm::Array
+    tab_d_Unm_dR::Array
+    tab_d2_Unm_dR2::Array
     tab_Dnm::Array
     tab_d_Dnm_dR::Array
     tab_d2_Dnm_dR2::Array
