@@ -3,11 +3,14 @@ include("basis/CluttonBrock1972.jl")
 include("tables_basis/TabulateCB72.jl")
 include("Matrix.jl")
 include("FindModes.jl")
+include("ModeShape.jl")
 
 using Plots
+using Plots.Measures
 using LinearAlgebra
 using LaTeXStrings
 using ProgressMeter
+using HDF5
 
 function main()
 
@@ -49,7 +52,7 @@ function main()
 
     m = 2 # Assume m >= 0
     nmax = 15
-    nbxi = 100 
+    nbxi = 200 
 
     params_basis = ParametersBasis(G, ad)
     tables_basis = TableBasis(params_basis, m, nmax, nbxi,
@@ -127,8 +130,112 @@ function main()
                 c=:red,
                 legend=false)
 
+    mkpath("data/figures/")
+    savefig(plt, "data/figures/modes_kuzmin_eps_$(eps).pdf")
+
     display(plt)
     readline()
+
+    println("--------------------------------")
+    println("Shape of the modes ...")
+    println("--------------------------------")
+
+    basis = RadialBasis(_Unl_CB72, _d_Unl_dR_CB72, _d2_Unl_dR2_CB72,
+                        _Dnl_CB72, _d_Dnl_dR_CB72, _d2_Dnl_dR2_CB72, 
+                        params_basis)
+
+    Lmax = 0.5
+
+    xmin = -Lmax 
+    xmax = Lmax 
+    ymin = -Lmax 
+    ymax = Lmax
+
+    nbx = 100
+    nby = 100
+
+    tabx = range(xmin, xmax, length=nbx)
+    taby = range(ymin, ymax, length=nby)
+    tabSigma = zeros(Float64, nbx*nby)
+
+    for (k, omega) in enumerate(tab_modes)
+
+        println("--------------------------------")
+        taban = find_eigenmode(omega, nbasis, model, tables_basis) 
+        
+        println("Eigenvector for the mode $(k):")
+        display(taban)
+
+        index = 1
+        for iy=1:nby 
+            y = taby[iy]
+            for ix=1:nbx 
+                x = tabx[ix]
+                R = sqrt(x^2 + y^2)
+                theta = atan(y, x)
+                Sigma = 0.0
+                for n=0:nmax
+                    Sigma += taban[n+1] * basis._Dnl(R, n, m, params_basis) * exp(1im * m * theta)
+                end
+                tabSigma[index] = real(Sigma)
+                index += 1
+            end
+        end
+
+        plt = contourf(tabx, taby, tabSigma, 
+                        xlims=(xmin, xmax),
+                        ylims=(ymin, ymax),
+                        xlabel=L"x", ylabel=L"y", 
+                        aspect_ratio=1,
+                        margin=0Plots.mm,
+                        title=L"\delta \Sigma_{m=2}")
+
+        mkpath("data/figures/")
+        savefig(plt, "data/figures/shape_mode_$(k)_kuzmin_eps_$(eps).pdf")
+
+        display(plt)
+        readline()
+
+    end
+
+    # Save as hf5 file all data
+    mkpath("data/binary/")
+    namefile = "data/binary/data_kuzmin_eps_$(eps).hf5"
+
+    file = h5open(namefile, "w")
+
+    # Gas model parameters
+    write(file, "G", G)
+    write(file, "ad", ad)
+    write(file, "ab", ab)
+    write(file, "ah", ah)
+    write(file, "Md", Md)
+    write(file, "Mb", Mb)
+    write(file, "Mh", Mh)
+    write(file, "eps", eps)
+    write(file, "Gamma", exp_polytrope)
+    write(file, "gamma", pref_polytrope)
+
+    # Basis parameters
+    write(file, "m", m)
+    write(file, "b", ad)
+    write(file, "nmax", nmax)
+    write(file, "nbxi", nbxi)
+
+    # Frequency sampling
+    write(file, "nbRe", nbRe)
+    write(file, "nbIm", nbIm)
+    write(file, "nbomega", nbomega)
+    write(file, "omegaReMin", omegaReMin)
+    write(file, "omegaReMax", omegaReMax)
+    write(file, "omegaImMin", omegaImMin)
+    write(file, "omegaImMax", omegaImMax)
+
+    # Modes
+    write(file, "separation", separation)
+    write(file, "tab_modes", tab_modes)
+
+    close(file)
 
     return nothing
 
