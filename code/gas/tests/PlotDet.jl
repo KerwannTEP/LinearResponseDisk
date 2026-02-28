@@ -10,6 +10,10 @@ using ProgressMeter
 
 function main()
 
+    println("--------------------------------")
+    println("Creating gas model ...")
+    println("--------------------------------")
+
     G = 1.0
     
     ad = 1.0
@@ -38,7 +42,11 @@ function main()
     # Use Clutton-Brock+72
     # https://articles.adsabs.harvard.edu/pdf/1972Ap%26SS..16..101C
 
-    m = 2
+    println("--------------------------------")
+    println("Constructing the basis ...")
+    println("--------------------------------")
+
+    m = 2 # Assume m >= 0
     nmax = 15
     nbxi = 100 
 
@@ -102,6 +110,10 @@ function main()
 
     end
 
+    println("--------------------------------")
+    println("Plotting frequency space ...")
+    println("--------------------------------")
+
     plt = contourf(tabReOmega, tabImOmega, log10.(tabAbsDet), 
                 xlabel=L"\mathrm{Re}\, \omega", ylabel=L"\mathrm{Im}\, \omega", 
                 title=L"\log |\det (\mathbf{I} - \mathbf{M})|",
@@ -120,3 +132,5 @@ function main()
     return nothing
 
 end
+
+main()
