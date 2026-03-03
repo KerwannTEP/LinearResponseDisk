@@ -3,23 +3,24 @@ import LinearResponse
 include("Model.jl")
 
 
-
 # call the function to construct W matrices
-LinearResponse.RunWmat(ψ,dψ,d2ψ,FHT,basis,params)
+LinearResponse.RunWmat(model,FHT,basis,params)
 
 # call the function to compute G(u) functions
-LinearResponse.RunGfunc(ndFdJ,FHT,params)
+LinearResponse.RunGfunc(distributionfunction,FHT,params)
 
 # call the function to compute Xi decomposition coefficients
-LinearResponse.RunAXi(FHT,params)
+LinearResponse.compute_response_coefficients(FHT,params)
 
-matrixH, tabaHcoef, tabωminωmax = PrepareM(params)
-# IMat = makeIMat(params.nradial)
+
+matrixH, tabaHcoef, tabωminωmax = LinearResponse.PrepareM(params)
+matrixI = LinearResponse.make_identity_matrix(params.nradial)
 
 
 function fill_matrix_H!(matrixH::Array, omega::T) where T
 
-    tabM!(omega,matrixH,tabaHcoef,tabωminωmax,FHT,params)
+    fill!(matrixH,0.0 + 0.0*im)
+    LinearResponse.tabM!(omega,matrixH,tabaHcoef,tabωminωmax,FHT,params)
 
     return nothing 
 
