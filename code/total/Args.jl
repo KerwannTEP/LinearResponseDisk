@@ -123,6 +123,7 @@ const nbasis = nmax + 1
 @assert (G > 0.0) "ERROR : G <= 0.0"
 @assert (m >= 0) "ERROR : m < 0"
 @assert (nmax >= 0) "ERROR : nmax < 0"
+@assert (HAS_GAS || HAS_STARS) "ERROR : No gas and no stars"
 
 
 # Parameters of the gas model
