@@ -1,8 +1,8 @@
-
-include("../basis/CluttonBrock1972.jl")
-
 using Plots
 using LinearAlgebra
+
+include("../Basis.jl")
+include("../basis/CluttonBrock1972.jl")
 
 
 function main()

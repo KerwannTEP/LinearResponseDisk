@@ -1,12 +1,16 @@
-include("../models/KuzminPlummer.jl")
-include("../basis/CluttonBrock1972.jl")
-include("../tables_basis/TabulateCB72.jl")
-include("../Matrix.jl")
-
 using Plots
 using LinearAlgebra
 using LaTeXStrings
 using ProgressMeter
+
+include("../Basis.jl")
+include("../basis/CluttonBrock1972.jl")
+include("../tables_basis/TabulateCB72.jl")
+include("../Model.jl")
+include("../models/KuzminPlummer.jl")
+
+include("../Matrix.jl")
+
 
 function main()
 
@@ -47,7 +51,7 @@ function main()
     println("--------------------------------")
 
     m = 2 # Assume m >= 0
-    nmax = 15
+    nmax = 5 #15
     nbxi = 100 
 
     params_basis = ParametersBasis(G, ad)
@@ -68,18 +72,31 @@ function main()
     nbIm = 200
     nbomega = nbRe * nbIm
 
-    omegaReMin = 0.0
-    omegaReMax = 2.5
+    # omegaReMin = 0.0
+    # omegaReMax = 2.5
+    # omegaImMin = 0.05
+    # omegaImMax = 2.0
 
-    omegaImMin = 0.05
+    # omegaReMin = 0.0
+    # omegaReMax = 2.5
+    # omegaImMin = -2.0
+    # omegaImMax = -0.05
+
+    # omegaReMin = 0.0
+    # omegaReMax = 2.5
+    # omegaImMin = -2.0
+    # omegaImMax = 2.0
+
+    omegaReMin = -2.0
+    omegaReMax = 5.0
+    omegaImMin = -2.0
     omegaImMax = 2.0
 
 
     tabReOmega = range(omegaReMin, omegaReMax, length=nbRe)
     tabImOmega = range(omegaImMin, omegaImMax, length=nbIm)
-    tabAbsDet = zeros(Float64, nbomega)
+    tabLog10AbsDet = zeros(Float64, nbomega)
     tabAngDet = zeros(Float64, nbomega)
-    tabDet = zeros(ComplexF64, nbomega)
 
     println("--------------------------------")
     println("Sampling the frequency space ...")
@@ -100,11 +117,10 @@ function main()
         fill_matrix_P_tables!(matrixP, omega, model, tables_basis)
         fill_matrix_L_tables!(matrixL, omega, model, tables_basis)
 
-        detE = det(I - matrixP - matrixL)
+        logabsdetE, exp_ang = logabsdet(I - matrixP - matrixL)
 
-        tabDet[index] = detE
-        tabAbsDet[index] = abs(detE)
-        tabAngDet[index] = angle(detE)
+        tabLog10AbsDet[index] = logabsdetE / log(10.0)
+        tabAngDet[index] = angle(exp_ang)
 
         next!(p)
 
@@ -114,18 +130,29 @@ function main()
     println("Plotting frequency space ...")
     println("--------------------------------")
 
-    plt = contourf(tabReOmega, tabImOmega, log10.(tabAbsDet), 
+    plt = contourf(tabReOmega, tabImOmega, tabLog10AbsDet, 
                 xlabel=L"\mathrm{Re}\, \omega", ylabel=L"\mathrm{Im}\, \omega", 
                 title=L"\log |\det (\mathbf{I} - \mathbf{M})|",
-                size=(500,600), legend=false)
+                # size=(500,600), 
+                legend=false)
+
+    mkpath("data/figures/")
+    savefig(plt, "data/figures/logabs_detE_eps_kuzmin_eps_$(eps).pdf")
+
     display(plt)
     readline()
 
+   
     plt = contourf(tabReOmega, tabImOmega, tabAngDet, 
                 xlabel=L"\mathrm{Re}\, \omega", ylabel=L"\mathrm{Im}\, \omega", 
                 title=L"\mathrm{arg} (\mathbf{I} - \mathbf{M})",
                 c=:hsv, linewidth=0, linecolor=:transparent,
-                size=(500,600), legend=false)
+                # size=(500,600), 
+                legend=false)
+            
+    mkpath("data/figures/")
+    savefig(plt, "data/figures/angle_detE_eps_kuzmin_eps_$(eps).pdf")
+
     display(plt)
     readline()
 

@@ -1,9 +1,11 @@
-include("../basis/CluttonBrock1972.jl")
-include("../tables_basis/TabulateCB72.jl")
-
 using Plots
 using LinearAlgebra
 using LaTeXStrings
+
+include("../Basis.jl")
+include("../basis/CluttonBrock1972.jl")
+include("../tables_basis/TabulateCB72.jl")
+
 
 function main()
 
@@ -20,7 +22,7 @@ function main()
                         params_basis)
 
     m = 2
-    nmax = 30
+    nmax = 10
     nbxi = 500 
     tables_basis = TableBasis(params_basis, m, nmax, nbxi,
                                 zeros(Float64, nbxi),

@@ -1,10 +1,11 @@
-
-include("../models/KuzminPlummer.jl")
-include("../models/ExpPlummer.jl")
-include("../basis/CluttonBrock1972.jl")
-
 using Plots
 using LinearAlgebra
+
+include("../Basis.jl")
+include("../basis/CluttonBrock1972.jl")
+include("../Model.jl")
+include("../models/KuzminPlummer.jl")
+
 
 # Bi-orthogonality works
 # Works
