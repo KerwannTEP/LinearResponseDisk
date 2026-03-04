@@ -6,6 +6,7 @@ Pkg.add(url="https://github.com/JuliaStellarDynamics/AstroBasis.jl.git")
 Pkg.add(url="https://github.com/JuliaStellarDynamics/FiniteHilbertTransform.jl.git", rev="ktep/fix_multithreading")
 Pkg.add(url="https://github.com/JuliaStellarDynamics/LinearResponse.jl.git", rev="ktep/fix_multithreading")
 
+Pkg.add("ArgParse")
 Pkg.add("HDF5")
 Pkg.add("LaTeXStrings")
 Pkg.add("LinearAlgebra")

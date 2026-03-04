@@ -4,6 +4,7 @@ using DistributionFunctions
 using FiniteHilbertTransform
 using LinearResponse
 
+using ArgParse
 using Plots
 using Plots.Measures
 using LinearAlgebra

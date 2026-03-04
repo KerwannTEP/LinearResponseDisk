@@ -13,6 +13,7 @@ function main_gas()
 
     println("--------------------------------")
     println("Creating gas model ...")
+    println("gamma = ", pref_polytrope)
 
     params_model = ParametersGas(G, pref_polytrope, exp_polytrope,
                                  ad, ab, ah, Md, Mb, Mh)

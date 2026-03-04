@@ -1,11 +1,4 @@
-# nbasis 
-# c_gas
-# m 
-
-using ArgParse
-
-const src_dir = @__DIR__ 
-    
+const src_dir = @__DIR__
 
 ##################################################
 # Parsing of the command-line arguments
@@ -152,8 +145,6 @@ const nbxi = parsed_args["nbxi"]
 @assert (Mh >= 0.0) "ERROR : Mh < 0.0"
 @assert (eps >= 0.0) "ERROR : eps < 0.0"
 @assert (nbxi > 0) "ERROR : nxi <= 0"
-
-println("gamma = ", pref_polytrope)
 
 
 # Parameters of the stellar model
