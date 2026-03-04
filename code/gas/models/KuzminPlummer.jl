@@ -1,5 +1,3 @@
-include("../Model.jl")
-
 function _psi_gen_KP(R::Float64, G::Float64, M::Float64, a::Float64)
 
     return -G*M/sqrt(R^2+a^2)

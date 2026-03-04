@@ -31,8 +31,6 @@
 # phi : sqrt(G/b)
 # sigma : 1/(sqrt(G) b^{3/2})
 
-include("../Basis.jl")
-
 function _phi_CB72(x::Float64, n::Int64, l::Int64)
 
     if (n==0)

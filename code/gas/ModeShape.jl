@@ -1,5 +1,3 @@
-using LinearAlgebra
-
 function find_eigenmode(omega::T, nbasis::Int64, model::ModelGas, tables_basis::TableBasis) where T
 
     # M[omega] a = a

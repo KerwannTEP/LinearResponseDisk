@@ -1,5 +1,3 @@
-include("../Basis.jl")
-
 function fill_tables!(tables_basis::TableBasis)
 
     params = tables_basis.params

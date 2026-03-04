@@ -1,38 +1,18 @@
-include("models/KuzminPlummer.jl")
+include("Basis.jl")
 include("basis/CluttonBrock1972.jl")
 include("tables_basis/TabulateCB72.jl")
+include("Model.jl")
+include("models/KuzminPlummer.jl")
+
 include("Matrix.jl")
 include("FindModes.jl")
 include("ModeShape.jl")
 
-using Plots
-using Plots.Measures
-using LinearAlgebra
-using LaTeXStrings
-using ProgressMeter
-using HDF5
 
-function main()
+function main_gas()
 
     println("--------------------------------")
     println("Creating gas model ...")
-    println("--------------------------------")
-
-    G = 1.0
-    
-    ad = 1.0
-    ab = 0.1
-    ah = 2.0
-
-    Md = 1.0
-    Mb = 0.0
-    Mh = 0.0
-
-    eps = 0.10
-    exp_polytrope = 4/3
-
-    pref_polytrope = (G * Md) / (3 * exp_polytrope * ad) * eps / (Md/(2*pi* ad^2))^(exp_polytrope-1)
-    println("gamma = ", pref_polytrope)
 
     params_model = ParametersGas(G, pref_polytrope, exp_polytrope,
                                  ad, ab, ah, Md, Mb, Mh)
@@ -48,11 +28,6 @@ function main()
 
     println("--------------------------------")
     println("Constructing the basis ...")
-    println("--------------------------------")
-
-    m = 2 # Assume m >= 0
-    nmax = 15
-    nbxi = 200 
 
     params_basis = ParametersBasis(G, ad)
     tables_basis = TableBasis(params_basis, m, nmax, nbxi,
@@ -66,7 +41,6 @@ function main()
                                 zeros(Float64, nmax+1, nbxi))
 
     @time fill_tables!(tables_basis)
-    nbasis = nmax + 1
 
     println("--------------------------------")
     println("Searching for unstable modes ...")
@@ -91,7 +65,11 @@ function main()
 
     p = Progress(nbomega)
 
-    Threads.@threads for index=1:nbomega
+    # Can we precompute integrand for the matrix ?
+    # Arrays of size (nmax, nbxi)
+    # This can we can may be able to avoiding recomputing a lot of quantities
+
+    Threads.@threads :static for index=1:nbomega
         omega0 = tab_omega0[index]
         omega, log10absdetE = local_minimize_log10absdetE(omega0, nbasis, model, tables_basis)
         tab_omega[index] = omega 
@@ -138,7 +116,6 @@ function main()
 
     println("--------------------------------")
     println("Shape of the modes ...")
-    println("--------------------------------")
 
     basis = RadialBasis(_Unl_CB72, _d_Unl_dR_CB72, _d2_Unl_dR2_CB72,
                         _Dnl_CB72, _d_Dnl_dR_CB72, _d2_Dnl_dR2_CB72, 
@@ -240,5 +217,3 @@ function main()
     return nothing
 
 end
-
-main()
