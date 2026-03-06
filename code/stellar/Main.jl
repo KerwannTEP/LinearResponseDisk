@@ -103,6 +103,7 @@ function main_stellar()
     display(plt)
     readline()
 
+    # TODO : mode shape
     # TODO : save data
 
     return nothing 

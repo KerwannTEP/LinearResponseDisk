@@ -1,12 +1,12 @@
-function find_eigenmode(omega::T, nbasis::Int64, model::ModelGas, tables_basis::TableBasis) where T
+function find_eigenmode(omega::ComplexF64, nbasis::Int64, model::ModelGas, tables_basis::TableBasis, matrix_arrays::MatrixArrays)# where T
 
     # M[omega] a = a
 
     matrixP = zeros(ComplexF64, nbasis, nbasis)
     matrixL = zeros(ComplexF64, nbasis, nbasis)
 
-    fill_matrix_P_tables!(matrixP, omega, model, tables_basis)
-    fill_matrix_L_tables!(matrixL, omega, model, tables_basis)
+    fill_matrix_P_opti!(matrixP, omega, model, tables_basis, matrix_arrays)
+    fill_matrix_L_opti!(matrixL, omega, model, tables_basis, matrix_arrays)
 
     matrix_M = matrixP + matrixL
 

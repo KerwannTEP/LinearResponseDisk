@@ -18,7 +18,7 @@ include("Multithreading.jl")
 
 include("../gas/Main.jl")
 include("../stellar/Main.jl")
-include("Matrix.jl")
+# include("Matrix.jl")
 
 
 function main()
@@ -196,6 +196,7 @@ function main()
         display(plt)
         readline()
 
+        # TODO : mode shape
         # TODO : save data
 
         return nothing
@@ -203,3 +204,6 @@ function main()
     end
 
 end
+
+
+main()
