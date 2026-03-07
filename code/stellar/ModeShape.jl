@@ -1,0 +1,121 @@
+########################################################################################################################
+# Plot the shape of the modes
+########################################################################################################################
+
+function plot_shape_modes_stellar!(Lmax::Float64, nbx::Int64, nby::Int64, 
+                                   tab_modes::Array{ComplexF64, 1},
+                                   FHT::FiniteHilbertTransform.AbstractFHT,
+                                   tabaHcoef::Array{Float64,4},
+                                   tabωminωmax::Matrix{Float64},
+                                   params::LinearResponse.LinearParameters)
+
+    xmin = -Lmax 
+    xmax = Lmax 
+    ymin = -Lmax 
+    ymax = Lmax
+
+    nbxy = nbx * nby
+
+    tabx = range(xmin, xmax, length=nbx)
+    taby = range(ymin, ymax, length=nby)
+    tabSigma = zeros(Float64, nbx*nby)
+
+    tab_R_plot = zeros(Float64, nbxy)
+    index = 1
+    for iy=1:nby 
+        y = taby[iy]
+        for ix=1:nbx 
+            x = tabx[ix]
+            R = sqrt(x^2 + y^2)
+            tab_R_plot[index] = R
+            index += 1
+        end
+    end
+
+    params_basis = ParametersBasis(G, bc)
+    tables_basis_plot = TableBasis(params_basis, m, nmax, nbxy,
+                                zeros(Float64, nbxy),
+                                zeros(Float64, nbxy),
+                                zeros(Float64, nmax+1, nbxy),
+                                zeros(Float64, nmax+1, nbxy),
+                                zeros(Float64, nmax+1, nbxy),
+                                zeros(Float64, nmax+1, nbxy),
+                                zeros(Float64, nmax+1, nbxy),
+                                zeros(Float64, nmax+1, nbxy))
+
+    @time fill_tables!(tables_basis_plot, tab_R_plot)
+    
+
+    tab_Dnm_plot = tables_basis_plot.tab_Dnm
+
+    matrixH = zeros(ComplexF64, nbasis, nbasis)
+
+
+    for (k, omega) in enumerate(tab_modes)
+
+        println("--------------------------------")
+
+        fill!(matrixH,0.0 + 0.0*im)
+        LinearResponse.tabM!(omega,matrixH,tabaHcoef,tabωminωmax,FHT,params)
+
+
+        eigenvalues = eigvals(matrixH)
+        eigenvectors = eigvecs(matrixH)
+
+        # Find which one is the eigenvalue 1 (in practise, take the closest)
+        dist2_min = Inf 
+        index = 1
+        for k=1:nbasis
+            dist2 = abs2(eigenvalues[k] - 1.0)
+            if (dist2 < dist2_min)
+                index = k
+                dist2_min = dist2
+            end
+        end
+
+        println("Selected eigenvalue : $(eigenvalues[index])")
+        taban = eigenvectors[:, index]
+        
+        println("Eigenvector for the mode $(k):")
+        display(taban)
+        
+
+        index = 1
+        for iy=1:nby 
+            y = taby[iy]
+            for ix=1:nbx 
+                x = tabx[ix]
+                theta = atan(y, x)
+                Sigma = 0.0
+                for n=0:nmax
+                    Dnl = tab_Dnm_plot[n+1, index]
+                    Sigma += taban[n+1] * Dnl * exp(1im * m * theta)
+                end
+                tabSigma[index] = real(Sigma)
+                index += 1
+            end
+        end
+
+        # TODO 
+        # ILR : m*Omega(R) - kappa = m*Re(omega_mode)
+        # OLR : m*Omega(R) + kappa = m*Re(omega_mode)
+
+        plt = contourf(tabx, taby, tabSigma, 
+                        xlims=(xmin, xmax),
+                        ylims=(ymin, ymax),
+                        xlabel=L"x", ylabel=L"y", 
+                        aspect_ratio=1,
+                        margin=0Plots.mm,
+                        title=L"\delta \Sigma_{m=2}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
+
+        mkpath("data/figures/")
+        savefig(plt, "data/figures/shape_mode_$(k)_toomre.pdf")
+
+        display(plt)
+        readline()
+
+    end
+
+    return nothing
+
+end
