@@ -24,7 +24,7 @@ tabargs = ArgParseSettings()
     "--nmax"
     help = "Maximum radial number of the basis elements. Default: 15"
     arg_type = Int64
-    default = 35 #5 #15
+    default = 5
 
 
     "--ad"
@@ -62,7 +62,7 @@ tabargs = ArgParseSettings()
     "--nbxi"
     help = "Number of integration nodes in xi-space for the response matrix of the gas component. Default: 200"
     arg_type = Int64
-    default = 100 #200
+    default = 100
 
 
     "--bc"

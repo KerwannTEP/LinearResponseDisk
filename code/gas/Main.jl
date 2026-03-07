@@ -43,19 +43,94 @@ function main_gas()
 
     @time fill_tables!(tables_basis)
 
+    nbRe = 200 #50 #15
+    nbIm = 200 #50 #15
+    nbomega = nbRe * nbIm
+
+    omegaReMin = 0.0
+    omegaReMax = 2.0
+    omegaImMin = 0.01
+    omegaImMax = 2.0
+
+
+    tabReOmega = range(omegaReMin, omegaReMax, length=nbRe)
+    tabImOmega = range(omegaImMin, omegaImMax, length=nbIm)
+
+    tabOmega = zeros(ComplexF64, nbomega)
+    for index=1:nbomega
+        # index = iRe + (iIm-1)*nbRe
+        iIm = div(index-1, nbRe) + 1
+        iRe = index - (iIm-1)*nbRe
+        tabOmega[index] = tabReOmega[iRe] + 1.0im * tabImOmega[iIm]
+
+    end 
+
+    tabLog10AbsDet = zeros(Float64, nbomega)
+    tabAngDet = zeros(Float64, nbomega)
+
+
+    println("--------------------------------")
+    println("Sampling the frequency space ...")
+    println("--------------------------------")
+
+    @time matrix_arrays = MatrixArrays_create(model, tables_basis)
+
+    matrixP = zeros(ComplexF64, nbomega, nbasis, nbasis)
+    matrixL = zeros(ComplexF64, nbomega, nbasis, nbasis)
+
+    @time fill_matrix_P_L!(matrixP, matrixL, tabOmega, model, tables_basis, matrix_arrays)
+
+    Threads.@threads :static for index=1:nbomega
+
+        logabsdetE, exp_ang = logabsdet(I - matrixP[index, :, :] - matrixL[index, :, :])
+
+        tabLog10AbsDet[index] = logabsdetE / log(10.0)
+        tabAngDet[index] = angle(exp_ang)
+
+    end
+
+    println("--------------------------------")
+    println("Plotting frequency space ...")
+    println("--------------------------------")
+
+    plt = contourf(tabReOmega, tabImOmega, tabLog10AbsDet, 
+                xlabel=L"\mathrm{Re}\, \omega", ylabel=L"\mathrm{Im}\, \omega", 
+                title=L"\log |\det (\mathbf{I} - \mathbf{M})|",
+                # size=(500,600), 
+                legend=false)
+
+    mkpath("data/figures/")
+    savefig(plt, "data/figures/logabs_detE_eps_kuzmin_eps_$(eps).pdf")
+
+    display(plt)
+    readline()
+
+    plt = contourf(tabReOmega, tabImOmega, tabAngDet, 
+                xlabel=L"\mathrm{Re}\, \omega", ylabel=L"\mathrm{Im}\, \omega", 
+                title=L"\mathrm{arg} (\mathbf{I} - \mathbf{M})",
+                c=:hsv, linewidth=0, linecolor=:transparent,
+                # size=(500,600), 
+                legend=false)
+            
+    mkpath("data/figures/")
+    savefig(plt, "data/figures/angle_detE_eps_kuzmin_eps_$(eps).pdf")
+
+    display(plt)
+    readline()
+
+
     println("--------------------------------")
     println("Searching for unstable modes ...")
     println("--------------------------------")
 
-    nbRe = 15
-    nbIm = 15
-    nbomega = nbRe * nbIm
-
     omegaReMin = 0.0
-    omegaReMax = 2.5
-
+    omegaReMax = 3.0
     omegaImMin = 0.05
-    omegaImMax = 2.0
+    omegaImMax = 3.0
+
+    nbRe = 10
+    nbIm = 10
+    nbomega = nbRe * nbIm
 
     tabReOmega = range(omegaReMin, omegaReMax, length=nbRe)
     tabImOmega = range(omegaImMin, omegaImMax, length=nbIm)
@@ -66,13 +141,9 @@ function main_gas()
 
     p = Progress(nbomega)
 
-    # Can we precompute integrand for the matrix ?
-    # Arrays of size (nmax, nbxi)
-    # This can we can may be able to avoiding recomputing a lot of quantities
-
-    Threads.@threads :static for index=1:nbomega
+    Threads.@threads for index=1:nbomega
         omega0 = tab_omega0[index]
-        omega, log10absdetE = local_minimize_log10absdetE(omega0, nbasis, model, tables_basis)
+        omega, log10absdetE = local_minimize_log10absdetE(omega0, nbasis, model, tables_basis, matrix_arrays)
         tab_omega[index] = omega 
         tab_log10absdetE[index] = log10absdetE
         
@@ -124,6 +195,11 @@ function main_gas()
 
     Lmax = 0.5
 
+    # TODO 
+
+    # ILR : m*Omega(R) - kappa = m*Re(omega)
+    # OLR : m*Omega(R) + kappa = m*Re(omega)
+
     xmin = -Lmax 
     xmax = Lmax 
     ymin = -Lmax 
@@ -132,41 +208,75 @@ function main_gas()
     nbx = 100
     nby = 100
 
+    nbxy = nbx * nby
+
+
     tabx = range(xmin, xmax, length=nbx)
     taby = range(ymin, ymax, length=nby)
     tabSigma = zeros(Float64, nbx*nby)
 
+    tab_R_plot = zeros(Float64, nbxy)
+    index = 1
+    for iy=1:nby 
+        y = taby[iy]
+        for ix=1:nbx 
+            x = tabx[ix]
+            R = sqrt(x^2 + y^2)
+            tab_R_plot[index] = R
+            index += 1
+        end
+    end
+
+
+    tables_basis_plot = TableBasis(params_basis, m, nmax, nbxy,
+                                zeros(Float64, nbxy),
+                                zeros(Float64, nbxy),
+                                zeros(Float64, nmax+1, nbxy),
+                                zeros(Float64, nmax+1, nbxy),
+                                zeros(Float64, nmax+1, nbxy),
+                                zeros(Float64, nmax+1, nbxy),
+                                zeros(Float64, nmax+1, nbxy),
+                                zeros(Float64, nmax+1, nbxy))
+
+    @time fill_tables!(tables_basis_plot, tab_R_plot)
+    
+
+    tab_Dnm_plot = tables_basis_plot.tab_Dnm
+   
+
     for (k, omega) in enumerate(tab_modes)
 
         println("--------------------------------")
-        taban = find_eigenmode(omega, nbasis, model, tables_basis) 
+        taban = find_eigenmode(omega, nbasis, model, tables_basis, matrix_arrays) 
         
         println("Eigenvector for the mode $(k):")
         display(taban)
+        
 
         index = 1
         for iy=1:nby 
             y = taby[iy]
             for ix=1:nbx 
                 x = tabx[ix]
-                R = sqrt(x^2 + y^2)
                 theta = atan(y, x)
                 Sigma = 0.0
                 for n=0:nmax
-                    Sigma += taban[n+1] * basis._Dnl(R, n, m, params_basis) * exp(1im * m * theta)
+                    Dnl = tab_Dnm_plot[n+1, index]
+                    Sigma += taban[n+1] * Dnl * exp(1im * m * theta)
                 end
                 tabSigma[index] = real(Sigma)
                 index += 1
             end
         end
 
+        # Print omega in title
         plt = contourf(tabx, taby, tabSigma, 
                         xlims=(xmin, xmax),
                         ylims=(ymin, ymax),
                         xlabel=L"x", ylabel=L"y", 
                         aspect_ratio=1,
                         margin=0Plots.mm,
-                        title=L"\delta \Sigma_{m=2}")
+                        title=L"\delta \Sigma_{m=2}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
 
         mkpath("data/figures/")
         savefig(plt, "data/figures/shape_mode_$(k)_kuzmin_eps_$(eps).pdf")

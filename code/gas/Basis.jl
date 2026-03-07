@@ -33,14 +33,14 @@ struct TableBasis
     nmax::Int64
     nbxi::Int64
 
-    tab_xi::Array 
-    tab_R::Array 
+    tab_xi::Array{Float64, 1}
+    tab_R::Array{Float64, 1}
 
-    tab_Unm::Array
-    tab_d_Unm_dR::Array
-    tab_d2_Unm_dR2::Array
-    tab_Dnm::Array
-    tab_d_Dnm_dR::Array
-    tab_d2_Dnm_dR2::Array
+    tab_Unm::Array{Float64, 2}
+    tab_d_Unm_dR::Array{Float64, 2}
+    tab_d2_Unm_dR2::Array{Float64, 2}
+    tab_Dnm::Array{Float64, 2}
+    tab_d_Dnm_dR::Array{Float64, 2}
+    tab_d2_Dnm_dR2::Array{Float64, 2}
 
 end

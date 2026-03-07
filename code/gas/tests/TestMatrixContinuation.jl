@@ -14,6 +14,10 @@ include("../Matrix.jl")
 
 function main()
 
+    # m = 2
+    # Considere L_pq = -2*pi*int_0^infty dR R L[Upm] Uqm
+    # With the simplified : L[Upm] = - Sigma0/Delta d2UpmdR2
+
     println("--------------------------------")
     println("Creating gas model ...")
     println("--------------------------------")
@@ -52,7 +56,7 @@ function main()
 
     m = 2 # Assume m >= 0
     nmax = 5 #15
-    nbxi = 100 
+    nbxi = 500 
 
     params_basis = ParametersBasis(G, ad)
     tables_basis = TableBasis(params_basis, m, nmax, nbxi,
@@ -66,31 +70,17 @@ function main()
                                 zeros(Float64, nmax+1, nbxi))
 
     @time fill_tables!(tables_basis)
-    nbasis = nmax + 1
+    # nbasis = nmax + 1
 
     nbRe = 200
     nbIm = 200
     nbomega = nbRe * nbIm
 
-    # omegaReMin = 0.0
-    # omegaReMax = 2.5
-    # omegaImMin = 0.05
-    # omegaImMax = 2.0
 
-    # omegaReMin = 0.0
-    # omegaReMax = 2.5
-    # omegaImMin = -2.0
-    # omegaImMax = -0.05
-
-    # omegaReMin = 0.0
-    # omegaReMax = 2.5
-    # omegaImMin = -2.0
-    # omegaImMax = 2.0
-
-    omegaReMin = -2.0
-    omegaReMax = 5.0
-    omegaImMin = -2.0
-    omegaImMax = 2.0
+    omegaReMin = -0.5
+    omegaReMax = 4.5
+    omegaImMin = -0.5
+    omegaImMax = 0.5
 
 
     tabReOmega = range(omegaReMin, omegaReMax, length=nbRe)
@@ -102,7 +92,11 @@ function main()
     println("Sampling the frequency space ...")
     println("--------------------------------")
 
-    p = Progress(nbomega)
+    p = 0
+    q = 0
+
+
+    prg = Progress(nbomega)
 
     Threads.@threads :static for index=1:nbomega
         # index = iRe + (iIm-1)*nbRe
@@ -111,18 +105,64 @@ function main()
 
         omega = tabReOmega[iRe] + 1im * tabImOmega[iIm]
 
-        matrixP = zeros(ComplexF64, nbasis, nbasis)
-        matrixL = zeros(ComplexF64, nbasis, nbasis)
+        # Considere L_pq = -2*pi*int_0^infty dR R L[Upm] Uqm
+        # With the simplified : L[Upm] = - Sigma0/Delta d2UpmdR2
 
-        fill_matrix_P_tables!(matrixP, omega, model, tables_basis)
-        fill_matrix_L_tables!(matrixL, omega, model, tables_basis)
 
-        logabsdetE, exp_ang = logabsdet(I - matrixP - matrixL)
+        b = params_basis.b
+        nbs = tables_basis.nbxi
 
-        tabLog10AbsDet[index] = logabsdetE / log(10.0)
-        tabAngDet[index] = angle(exp_ang)
+        tab_xi = tables_basis.tab_xi
+        tab_R = tables_basis.tab_R
 
-        next!(p)
+        tab_Unm = tables_basis.tab_Unm
+        # tab_d_Unm_dR = tables_basis.tab_d_Unm_dR
+        tab_d2_Unm_dR2 = tables_basis.tab_d2_Unm_dR2
+
+        # pref_p = params_model.pref_polytrope
+        # exp_p = params_model.exp_polytrope
+
+        sum = 0.0
+        dxi = 2.0/nbs
+        for i=1:nbs
+            xi = tab_xi[i]
+            R = tab_R[i]
+
+            Sigma0 = model._Sigma0(R, params_model)
+
+            Omega0 = sqrt(_Omega0Sq(R, model))
+            kappa0Sq = _kappa0Sq(R, model)
+            kappa0 = sqrt(kappa0Sq)
+
+            tomega = omega - m*Omega0
+            Delta = tomega^2 - kappa0Sq
+
+            Uqm = tab_Unm[q+1, i]
+            # Upm = tab_Unm[p+1, i]
+            # dUpmdR = tab_d_Unm_dR[p+1, i]
+            d2UpmdR2 = tab_d2_Unm_dR2[p+1, i]
+
+            # fR = Upm
+            # dfdR = dUpmdR
+            # d2fdR2 = d2UpmdR2
+
+            # L = - Sigma0 * d2UpmdR2 / Delta
+            # L = - Sigma0 * d2UpmdR2 / (2*kappa0) * (1/(tomega-kappa0) - 1/(tomega+kappa0))
+
+            L = - Sigma0 * d2UpmdR2 / (2*kappa0) * (1/(tomega-kappa0))
+            # L = - Sigma0 * d2UpmdR2 / (2*kappa0) * (1/(tomega+kappa0))
+
+
+            sum += 1.0/(1.0-xi)^2 * L * Uqm
+
+        end
+        sum *= dxi
+        sum *= -2*pi*b^2
+
+        tabLog10AbsDet[index] = log10(abs(sum))
+        tabAngDet[index] = angle(sum)
+
+        next!(prg)
 
     end
 
@@ -132,12 +172,12 @@ function main()
 
     plt = contourf(tabReOmega, tabImOmega, tabLog10AbsDet, 
                 xlabel=L"\mathrm{Re}\, \omega", ylabel=L"\mathrm{Im}\, \omega", 
-                title=L"\log |\det (\mathbf{I} - \mathbf{M})|",
-                # size=(500,600), 
+                title=L"\log |F(\omega)|",
+                # size=(800,800), 
                 legend=false)
 
-    mkpath("data/figures/")
-    savefig(plt, "data/figures/logabs_detE_eps_kuzmin_eps_$(eps).pdf")
+    # mkpath("data/figures/")
+    # savefig(plt, "data/figures/logabs_detE_eps_kuzmin_eps_$(eps).pdf")
 
     display(plt)
     readline()
@@ -145,19 +185,19 @@ function main()
    
     plt = contourf(tabReOmega, tabImOmega, tabAngDet, 
                 xlabel=L"\mathrm{Re}\, \omega", ylabel=L"\mathrm{Im}\, \omega", 
-                title=L"\mathrm{arg} (\mathbf{I} - \mathbf{M})",
+                title=L"\mathrm{arg} (F(\omega))",
                 c=:hsv, linewidth=0, linecolor=:transparent,
-                # size=(500,600), 
+                # size=(800,800), 
                 legend=false)
             
-    mkpath("data/figures/")
-    savefig(plt, "data/figures/angle_detE_eps_kuzmin_eps_$(eps).pdf")
+    # mkpath("data/figures/")
+    # savefig(plt, "data/figures/angle_detE_eps_kuzmin_eps_$(eps).pdf")
 
     display(plt)
     readline()
 
-    return nothing
 
 end
+
 
 main()
