@@ -1,3 +1,7 @@
+########################################################################################################################
+# Compute the shape of the modes
+########################################################################################################################
+
 function find_eigenmode(omega::ComplexF64, nbasis::Int64, model::ModelGas, tables_basis::TableBasis, matrix_arrays::MatrixArrays)# where T
 
     # M[omega] a = a
@@ -26,5 +30,106 @@ function find_eigenmode(omega::ComplexF64, nbasis::Int64, model::ModelGas, table
     println("Selected eigenvalue : $(eigenvalues[index])")
 
     return eigenvectors[:, index]
+
+end
+
+
+########################################################################################################################
+# Plot the shape of the modes
+########################################################################################################################
+
+function plot_shape_modes_gas!(Lmax::Float64, nbx::Int64, nby::Int64, 
+                            tab_modes::Array{ComplexF64, 1}, model::ModelGas,
+                            tables_basis::TableBasis, matrix_arrays::MatrixArrays)
+
+
+    params_basis = tables_basis.params
+
+    xmin = -Lmax 
+    xmax = Lmax 
+    ymin = -Lmax 
+    ymax = Lmax
+
+    nbxy = nbx * nby
+
+    tabx = range(xmin, xmax, length=nbx)
+    taby = range(ymin, ymax, length=nby)
+    tabSigma = zeros(Float64, nbxy)
+
+    tab_R_plot = zeros(Float64, nbxy)
+    index = 1
+    for iy=1:nby 
+        y = taby[iy]
+        for ix=1:nbx 
+            x = tabx[ix]
+            R = sqrt(x^2 + y^2)
+            tab_R_plot[index] = R
+            index += 1
+        end
+    end
+
+
+    tables_basis_plot = TableBasis(params_basis, m, nmax, nbxy,
+                                zeros(Float64, nbxy),
+                                zeros(Float64, nbxy),
+                                zeros(Float64, nmax+1, nbxy),
+                                zeros(Float64, nmax+1, nbxy),
+                                zeros(Float64, nmax+1, nbxy),
+                                zeros(Float64, nmax+1, nbxy),
+                                zeros(Float64, nmax+1, nbxy),
+                                zeros(Float64, nmax+1, nbxy))
+
+    @time fill_tables!(tables_basis_plot, tab_R_plot)
+    
+
+    tab_Dnm_plot = tables_basis_plot.tab_Dnm
+   
+
+    for (k, omega) in enumerate(tab_modes)
+
+        println("--------------------------------")
+        taban = find_eigenmode(omega, nbasis, model, tables_basis, matrix_arrays) 
+        
+        println("Eigenvector for the mode $(k):")
+        display(taban)
+        
+
+        index = 1
+        for iy=1:nby 
+            y = taby[iy]
+            for ix=1:nbx 
+                x = tabx[ix]
+                theta = atan(y, x)
+                Sigma = 0.0
+                for n=0:nmax
+                    Dnl = tab_Dnm_plot[n+1, index]
+                    Sigma += taban[n+1] * Dnl * exp(1im * m * theta)
+                end
+                tabSigma[index] = real(Sigma)
+                index += 1
+            end
+        end
+
+        # TODO 
+        # ILR : m*Omega(R) - kappa = m*Re(omega)
+        # OLR : m*Omega(R) + kappa = m*Re(omega)
+
+        plt = contourf(tabx, taby, tabSigma, 
+                        xlims=(xmin, xmax),
+                        ylims=(ymin, ymax),
+                        xlabel=L"x", ylabel=L"y", 
+                        aspect_ratio=1,
+                        margin=0Plots.mm,
+                        title=L"\delta \Sigma_{m=2}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
+
+        mkpath("data/figures/")
+        savefig(plt, "data/figures/shape_mode_$(k)_kuzmin_eps_$(eps).pdf")
+
+        display(plt)
+        readline()
+
+    end
+
+    return nothing
 
 end
