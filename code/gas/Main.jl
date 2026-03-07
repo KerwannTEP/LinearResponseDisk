@@ -119,7 +119,7 @@ function main_gas()
     println("Saving data ...")
     println("--------------------------------")
 
-    save_data!(tab_modes, separation)
+    save_data_gas!(tab_modes, separation)
 
     return nothing
 

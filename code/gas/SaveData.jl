@@ -1,4 +1,4 @@
-function save_data!(tab_modes::Array{ComplexF64, 1}, separation::Float64=0.01)
+function save_data_gas!(tab_modes::Array{ComplexF64, 1}, separation::Float64=0.01)
 
     # Save as hf5 file all data
     mkpath("data/binary/")

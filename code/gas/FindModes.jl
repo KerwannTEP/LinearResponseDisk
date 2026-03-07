@@ -95,14 +95,8 @@ function plot_frequency_space_gas!(omegaReMin::Float64, omegaReMax::Float64, nbR
                                 model::ModelGas, tables_basis::TableBasis, 
                                 matrix_arrays::MatrixArrays)
 
-    # nbRe = 200
-    # nbIm = 200
-    nbomega = nbRe * nbIm
 
-    # omegaReMin = 0.0
-    # omegaReMax = 2.0
-    # omegaImMin = 0.01
-    # omegaImMax = 2.0
+    nbomega = nbRe * nbIm
 
     tabReOmega = range(omegaReMin, omegaReMax, length=nbRe)
     tabImOmega = range(omegaImMin, omegaImMax, length=nbIm)
@@ -133,10 +127,6 @@ function plot_frequency_space_gas!(omegaReMin::Float64, omegaReMax::Float64, nbR
         tabAngDet[index] = angle(exp_ang)
 
     end
-
-    # println("--------------------------------")
-    # println("Plotting frequency space ...")
-    # println("--------------------------------")
 
     plt = contourf(tabReOmega, tabImOmega, tabLog10AbsDet, 
                 xlabel=L"\mathrm{Re}\, \omega", ylabel=L"\mathrm{Im}\, \omega", 
