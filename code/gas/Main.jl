@@ -9,10 +9,6 @@ include("FindModes.jl")
 include("ModeShape.jl")
 
 
-# BROKEN NOW 
-# FILL THIS
-
-
 function main_gas()
 
     println("--------------------------------")
@@ -47,14 +43,14 @@ function main_gas()
 
     @time fill_tables!(tables_basis)
 
-    nbRe = 50 #15
-    nbIm = 50 #15
+    nbRe = 200 #50 #15
+    nbIm = 200 #50 #15
     nbomega = nbRe * nbIm
 
     omegaReMin = 0.0
-    omegaReMax = 5.0
+    omegaReMax = 2.0
     omegaImMin = 0.01
-    omegaImMax = 5.0
+    omegaImMax = 2.0
 
 
     tabReOmega = range(omegaReMin, omegaReMax, length=nbRe)
@@ -72,6 +68,7 @@ function main_gas()
     tabLog10AbsDet = zeros(Float64, nbomega)
     tabAngDet = zeros(Float64, nbomega)
 
+
     println("--------------------------------")
     println("Sampling the frequency space ...")
     println("--------------------------------")
@@ -81,8 +78,7 @@ function main_gas()
     matrixP = zeros(ComplexF64, nbomega, nbasis, nbasis)
     matrixL = zeros(ComplexF64, nbomega, nbasis, nbasis)
 
-    @time fill_matrix_P_opti!(matrixP, tabOmega, model, tables_basis, matrix_arrays)
-    @time fill_matrix_L_opti!(matrixL, tabOmega, model, tables_basis, matrix_arrays)
+    @time fill_matrix_P_L!(matrixP, matrixL, tabOmega, model, tables_basis, matrix_arrays)
 
     Threads.@threads :static for index=1:nbomega
 
@@ -103,8 +99,8 @@ function main_gas()
                 # size=(500,600), 
                 legend=false)
 
-    # mkpath("data/figures/")
-    # savefig(plt, "data/figures/logabs_detE_eps_kuzmin_eps_$(eps).pdf")
+    mkpath("data/figures/")
+    savefig(plt, "data/figures/logabs_detE_eps_kuzmin_eps_$(eps).pdf")
 
     display(plt)
     readline()
@@ -116,8 +112,8 @@ function main_gas()
                 # size=(500,600), 
                 legend=false)
             
-    # mkpath("data/figures/")
-    # savefig(plt, "data/figures/angle_detE_eps_kuzmin_eps_$(eps).pdf")
+    mkpath("data/figures/")
+    savefig(plt, "data/figures/angle_detE_eps_kuzmin_eps_$(eps).pdf")
 
     display(plt)
     readline()
@@ -144,10 +140,6 @@ function main_gas()
     tab_log10absdetE = zeros(ComplexF64, nbomega)
 
     p = Progress(nbomega)
-
-    # Can we precompute integrand for the matrix ?
-    # Arrays of size (nmax, nbxi)
-    # This can we can may be able to avoiding recomputing a lot of quantities
 
     Threads.@threads for index=1:nbomega
         omega0 = tab_omega0[index]
@@ -188,8 +180,8 @@ function main_gas()
                 c=:red,
                 legend=false)
 
-    # mkpath("data/figures/")
-    # savefig(plt, "data/figures/modes_kuzmin_eps_$(eps).pdf")
+    mkpath("data/figures/")
+    savefig(plt, "data/figures/modes_kuzmin_eps_$(eps).pdf")
 
     display(plt)
     readline()
@@ -203,6 +195,11 @@ function main_gas()
 
     Lmax = 0.5
 
+    # TODO 
+
+    # ILR : m*Omega(R) - kappa = m*Re(omega)
+    # OLR : m*Omega(R) + kappa = m*Re(omega)
+
     xmin = -Lmax 
     xmax = Lmax 
     ymin = -Lmax 
@@ -211,9 +208,41 @@ function main_gas()
     nbx = 100
     nby = 100
 
+    nbxy = nbx * nby
+
+
     tabx = range(xmin, xmax, length=nbx)
     taby = range(ymin, ymax, length=nby)
     tabSigma = zeros(Float64, nbx*nby)
+
+    tab_R_plot = zeros(Float64, nbxy)
+    index = 1
+    for iy=1:nby 
+        y = taby[iy]
+        for ix=1:nbx 
+            x = tabx[ix]
+            R = sqrt(x^2 + y^2)
+            tab_R_plot[index] = R
+            index += 1
+        end
+    end
+
+
+    tables_basis_plot = TableBasis(params_basis, m, nmax, nbxy,
+                                zeros(Float64, nbxy),
+                                zeros(Float64, nbxy),
+                                zeros(Float64, nmax+1, nbxy),
+                                zeros(Float64, nmax+1, nbxy),
+                                zeros(Float64, nmax+1, nbxy),
+                                zeros(Float64, nmax+1, nbxy),
+                                zeros(Float64, nmax+1, nbxy),
+                                zeros(Float64, nmax+1, nbxy))
+
+    @time fill_tables!(tables_basis_plot, tab_R_plot)
+    
+
+    tab_Dnm_plot = tables_basis_plot.tab_Dnm
+   
 
     for (k, omega) in enumerate(tab_modes)
 
@@ -222,77 +251,79 @@ function main_gas()
         
         println("Eigenvector for the mode $(k):")
         display(taban)
+        
 
         index = 1
         for iy=1:nby 
             y = taby[iy]
             for ix=1:nbx 
                 x = tabx[ix]
-                R = sqrt(x^2 + y^2)
                 theta = atan(y, x)
                 Sigma = 0.0
                 for n=0:nmax
-                    Sigma += taban[n+1] * basis._Dnl(R, n, m, params_basis) * exp(1im * m * theta)
+                    Dnl = tab_Dnm_plot[n+1, index]
+                    Sigma += taban[n+1] * Dnl * exp(1im * m * theta)
                 end
                 tabSigma[index] = real(Sigma)
                 index += 1
             end
         end
 
+        # Print omega in title
         plt = contourf(tabx, taby, tabSigma, 
                         xlims=(xmin, xmax),
                         ylims=(ymin, ymax),
                         xlabel=L"x", ylabel=L"y", 
                         aspect_ratio=1,
                         margin=0Plots.mm,
-                        title=L"\delta \Sigma_{m=2}")
+                        title=L"\delta \Sigma_{m=2}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
 
-        # mkpath("data/figures/")
-        # savefig(plt, "data/figures/shape_mode_$(k)_kuzmin_eps_$(eps).pdf")
+        mkpath("data/figures/")
+        savefig(plt, "data/figures/shape_mode_$(k)_kuzmin_eps_$(eps).pdf")
 
         display(plt)
         readline()
 
     end
 
-    # # Save as hf5 file all data
-    # mkpath("data/binary/")
-    # namefile = "data/binary/data_kuzmin_eps_$(eps).hf5"
+    # Save as hf5 file all data
+    mkpath("data/binary/")
+    namefile = "data/binary/data_kuzmin_eps_$(eps).hf5"
 
-    # file = h5open(namefile, "w")
+    file = h5open(namefile, "w")
 
-    # # Gas model parameters
-    # write(file, "G", G)
-    # write(file, "ad", ad)
-    # write(file, "ab", ab)
-    # write(file, "ah", ah)
-    # write(file, "Md", Md)
-    # write(file, "Mb", Mb)
-    # write(file, "Mh", Mh)
-    # write(file, "eps", eps)
-    # write(file, "Gamma", exp_polytrope)
-    # write(file, "gamma", pref_polytrope)
+    # Gas model parameters
+    write(file, "G", G)
+    write(file, "ad", ad)
+    write(file, "ab", ab)
+    write(file, "ah", ah)
+    write(file, "Md", Md)
+    write(file, "Mb", Mb)
+    write(file, "Mh", Mh)
+    write(file, "eps", eps)
+    write(file, "Gamma", exp_polytrope)
+    write(file, "gamma", pref_polytrope)
 
-    # # Basis parameters
-    # write(file, "m", m)
-    # write(file, "b", ad)
-    # write(file, "nmax", nmax)
-    # write(file, "nbxi", nbxi)
+    # Basis parameters
+    write(file, "m", m)
+    write(file, "b", ad)
+    write(file, "nmax", nmax)
+    write(file, "nbxi", nbxi)
 
-    # # Frequency sampling
-    # write(file, "nbRe", nbRe)
-    # write(file, "nbIm", nbIm)
-    # write(file, "nbomega", nbomega)
-    # write(file, "omegaReMin", omegaReMin)
-    # write(file, "omegaReMax", omegaReMax)
-    # write(file, "omegaImMin", omegaImMin)
-    # write(file, "omegaImMax", omegaImMax)
+    # Frequency sampling
+    write(file, "nbRe", nbRe)
+    write(file, "nbIm", nbIm)
+    write(file, "nbomega", nbomega)
+    write(file, "omegaReMin", omegaReMin)
+    write(file, "omegaReMax", omegaReMax)
+    write(file, "omegaImMin", omegaImMin)
+    write(file, "omegaImMax", omegaImMax)
 
-    # # Modes
-    # write(file, "separation", separation)
-    # write(file, "tab_modes", tab_modes)
+    # Modes
+    write(file, "separation", separation)
+    write(file, "tab_modes", tab_modes)
 
-    # close(file)
+    close(file)
 
     return nothing
 

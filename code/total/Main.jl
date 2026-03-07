@@ -15,11 +15,13 @@ using HDF5
 
 include("Args.jl")
 include("Multithreading.jl")
+include("Tools.jl")
 
 include("../gas/Main.jl")
 include("../stellar/Main.jl")
 # include("Matrix.jl")
 
+const pos_threadid = get_pos_threadid()
 
 function main()
 
@@ -66,7 +68,7 @@ function main()
                                     zeros(Float64, nmax+1, nbxi))
 
         @time fill_tables!(tables_basis)
-
+        @time matrix_arrays = MatrixArrays_create(model, tables_basis)
 
         ##############################
         # Stellar component
@@ -146,8 +148,7 @@ function main()
             omega = tabReOmega[iRe] + 1im * tabImOmega[iIm]
 
             # Fill matrices P and L
-            fill_matrix_P_tables!(matrixP_list[k], omega, model, tables_basis)
-            fill_matrix_L_tables!(matrixL_list[k], omega, model, tables_basis)
+            fill_matrix_P_L!(matrixP_list[k], matrixL_list[k], omega, model, tables_basis, matrix_arrays)
 
             # Fill matrix H
             fill!(matrixH_list[k],0.0 + 0.0*im)

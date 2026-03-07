@@ -5,8 +5,7 @@ function find_eigenmode(omega::ComplexF64, nbasis::Int64, model::ModelGas, table
     matrixP = zeros(ComplexF64, nbasis, nbasis)
     matrixL = zeros(ComplexF64, nbasis, nbasis)
 
-    fill_matrix_P_opti!(matrixP, omega, model, tables_basis, matrix_arrays)
-    fill_matrix_L_opti!(matrixL, omega, model, tables_basis, matrix_arrays)
+    fill_matrix_P_L!(matrixP, matrixL, omega, model, tables_basis, matrix_arrays, true)
 
     matrix_M = matrixP + matrixL
 
