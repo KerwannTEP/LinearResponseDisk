@@ -7,7 +7,6 @@ function save_data_gas!(tab_modes::Array{ComplexF64, 1}, separation::Float64=0.0
     file = h5open(namefile, "w")
 
     # Gas model parameters
-    write(file, "G", G)
     write(file, "ad", ad)
     write(file, "ab", ab)
     write(file, "ah", ah)
@@ -17,12 +16,22 @@ function save_data_gas!(tab_modes::Array{ComplexF64, 1}, separation::Float64=0.0
     write(file, "eps", eps)
     write(file, "Gamma", exp_polytrope)
     write(file, "gamma", pref_polytrope)
+    write(file, "nbxi", nbxi)
+
+    # Gas stellar parameters
+    write(file, "bc", 0.0)
+    write(file, "M", 0.0)
+    write(file, "n1max", 0)
+    write(file, "Ku", 0)
+    write(file, "Kv", 0)
+    write(file, "Kw", 0)
+    write(file, "KuTruncation", 0)
 
     # Basis parameters
+    write(file, "G", G)
     write(file, "m", m)
-    write(file, "b", ad)
+    write(file, "b", bc)
     write(file, "nmax", nmax)
-    write(file, "nbxi", nbxi)
 
     # Modes
     write(file, "separation", separation)
