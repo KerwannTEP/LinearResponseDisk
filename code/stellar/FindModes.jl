@@ -130,5 +130,6 @@ function plot_frequency_space_stellar!(omegaReMin::Float64, omegaReMax::Float64,
     display(plt)
     readline()
 
+    return nothing
 
 end

@@ -1,38 +1,37 @@
 #!/bin/bash
 
-HAS_GAS=true
-HAS_STARS=false
+HAS_GAS=false       # Is there a gas component ?
+HAS_STARS=true      # Is there a stellar component ?
 
-# HAS_GAS=false
-# HAS_STARS=true
+G=1.0               # Gravitational constant
+m=2                 # Azimuthal number
+nmax=25 #35         # Maximal radial number of the basis expansion
 
-G=1.0
-m=2
-nmax=25 #35
 
 # Gas component
-ad=1.0
-ab=0.1
-ah=2.0
-Md=1.0
-Mb=0.0
-Mh=0.0
-eps=0.1
-Gamma=1.333333334
-nbxi=200
+ad=1.0              # Characteristic length of the gas disk
+ab=0.1              # Characteristic length of the gas bulge
+ah=2.0              # Characteristic length of the gas halo
+Md=1.0              # Total mass of the gas disk
+Mb=0.0              # Total mass of the gas bulge
+Mh=0.0              # Total mass of the gas halo
+eps=0.1             # Strength of the pressure component (eps=0 : no pressure; eps=1 : no gravity for a disk-only gas-only model)
+Gamma=1.333333334   # Polytropic index exponent for the gas
+nbxi=200            # Number of nodes for the xi-integration (radial integral)
+
 
 # Stellar component
-bc=1.0
-M=1.0
-n1max=20
-Ku=200
-Kv=200
-Kw=200
-VMAPN=2
-KuTruncation=1000
-VERBOSE=-1 #1
-OVERWRITE=false
-ADAPTIVEKW=false
+bc=1.0              # Characteristic length of the stellar disk
+M=1.0               # Total mass of the stellar disk
+n1max=20            # Number of resonance numbers
+Ku=100              # Number of nodes for the u-Legendre integration (action integral). Also impact where the Legendre function calculation switch recursion algorithm from forward to backward
+Kv=200              # Number of nodes for the v-integration (action integral)
+Kw=200              # Number of nodes for the w-integration (angular Fourier transform)
+VMAPN=2             # Exponent for v-mapping (1 is linear)
+KuTruncation=10000  # Truncate Ku beyond this value
+VERBOSE=-1          # Verbosity
+OVERWRITE=false     # If the quantities have already been pre-computed
+ADAPTIVEKW=false    # Use Adaptative Kw depending on the eccentricity of each orbits
 
 
 cd ../code/total/

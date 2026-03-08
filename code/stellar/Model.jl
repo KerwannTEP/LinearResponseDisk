@@ -13,8 +13,11 @@ function stellar_model_setup()
     # Model Potential
     ##############################
 
-    modelname = "Toomre"
-    model = OrbitalElements.ToomrePotential(G=G, M=M, bc=bc)
+    # modelname = "Toomre"
+    # model = OrbitalElements.NumericalToomre(G=G, M=M, bc=bc)
+    
+    modelname = "ToomreAnalytic"
+    model = OrbitalElements.SemiAnalyticToomre(G=G, M=M, bc=bc)
 
     ##############################
     # Outputs directories
@@ -34,7 +37,7 @@ function stellar_model_setup()
     # Model DF
     ##############################
 
-    mDF = 1
+    mDF = 5 #1
     distributionfunction = ToomreDisc(model, mDF, G)
     dfname = "$(modelname)_m_$(mDF)"
 
@@ -47,7 +50,7 @@ function stellar_model_setup()
     TOLECC = 0.01
 
     # Radii for frequency truncations
-    rmin = 0.2
+    rmin = 0.0
     rmax = Inf
 
 

@@ -6,6 +6,10 @@ include("SaveData.jl")
 
 function main_stellar()
 
+    println("--------------------------------")
+    println("Creating stellar model ...")
+    println("--------------------------------")
+
     model, FHT, basis, params, distributionfunction = stellar_model_setup()
 
     # call the function to construct W matrices
@@ -24,7 +28,7 @@ function main_stellar()
     println("--------------------------------")
     println("Sampling the frequency space ...")
     println("--------------------------------")
-
+    
     omegaReMin = 0.0
     omegaReMax = 1.0
     omegaImMin = 0.0001
