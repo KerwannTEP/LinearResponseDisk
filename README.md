@@ -1,20 +1,57 @@
 # LinearResponseDisk
-Linear response of a disk with stars and gas
+Linear response of a disk with stars and gas.
+
+## Aim of the code
+
+This code aims to compute the unstable mode of a coupled gas-star galactic system. The gas component is made of a thin Kuzmin-Toomre galactic disc, which is influenced by the presence of two Toomre sphere potential modeling a central bulge and a surrounding dark matter halo. The stellar component describes a thin Kuzmin-Toomre galactic disc.
+
+The velocity anisotropy of the stellar thin disc is parameterised by the two-parameter Miyamoto distribution function [Miyamoto (1971)](https://ui.adsabs.harvard.edu/abs/1971PASJ...23...21M/abstract), though a single positive integer parameter $m_{\mathrm{M}}$. The $m_{\mathrm{M}}=0$ case corresponds to the isotropic disc, whereas the $m_{\mathrm{M}}=\infty$ case corresponds to a disc composed only of circular orbits.
+
+This repository makes use of the Julia Language  (see [Bezanson et al. (2017)](https://doi.org/10.1137/141000671)), whose repository is located at [JuliaLang](https://github.com/JuliaLang/julia/tree/master).
+
+## Installation
+
+Install Julia by following the instructions at [julialang.org/downloads/](https://julialang.org/downloads/).
+
+To invoke Julia in the Terminal, you need to make sure that the julia command-line program is in your `PATH`. See [here](https://julialang.org/downloads/platform/#optional_add_julia_to_path) for detailed instructions.
+
+## Packages
+
+Open the terminal in the folder `packages` and type
+
+```
+$ julia Import_pkg.jl
+```
+
+to install the following packages:
+
+- `DistributionFunctions`
+- `OrbitalElements`
+- `AstroBasis`
+- `FiniteHilbertTransform`
+- `LinearResponse`
+- `ArgParse`
+- `HDF5`
+- `LaTeXStrings`
+- `LinearAlgebra`
+- `Plots`
+- `ProgressMeter`
+
+The first five packages are part of the [JuliaStellarDynamics](https://github.com/JuliaStellarDynamics) package. The branches we require are given in the `Import_pkg.jl`.
 
 
+### !! WARNING !!
 
-To install and use the LinearResponse package
+**DO NOT INTERRUPT THE DOWNLOADING OF THE PACKAGES !!!!**
 
-julia -e 'using Pkg;
-Pkg.add(url="https://github.com/JuliaStellarDynamics/DistributionFunctions.jl.git", rev="ktep/miyamoto");
-Pkg.add(url="https://github.com/JuliaStellarDynamics/OrbitalElements.jl.git", rev="ktep/toomre_potential");
-Pkg.add(url="https://github.com/JuliaStellarDynamics/AstroBasis.jl.git");
-Pkg.add(url="https://github.com/JuliaStellarDynamics/FiniteHilbertTransform.jl.git");
-Pkg.add(url="https://github.com/JuliaStellarDynamics/LinearResponse.jl.git", rev="v0.11.0")'
+## Computing the unstable modes
 
+To compute the list of the unstable modes of the galaxy model, you need to open the bash script `run_response.sh`, which is located in `script/`. You can also find in that file a detailed list of all the parameters of the model.
 
-Ceci fonctionne:
-julia -t 1 runlinearresponsePlummerROI.jl
+Running the command
 
-Ceci ne fonctionne pas:
-julia runlinearresponsePlummerROI.jl
+```
+$ bash run_response.sh
+```
+
+will create a `data/` folder in the `code/total/` folder, which contains a list of figures and a binary HDF5 file regrouping the parameters of the model and the list of unstable modes.
