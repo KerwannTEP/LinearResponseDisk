@@ -12,15 +12,23 @@ function main_stellar()
 
     model, FHT, basis, params, distributionfunction = stellar_model_setup()
 
+    println("--------------------------------")
+    println("Constructing W matrices ...")
     # call the function to construct W matrices
     LinearResponse.RunWmat(model,FHT,basis,params)
 
+    println("--------------------------------")
+    println("Computing the G functions ...")
     # call the function to compute G(u) functions
     LinearResponse.RunGfunc(distributionfunction,FHT,params)
 
+    println("--------------------------------")
+    println("Computing the Xi decomposition coefficients ...")
     # call the function to compute Xi decomposition coefficients
     LinearResponse.compute_response_coefficients(FHT,params)
 
+    println("--------------------------------")
+    println("Preparing the stellar matrix H ...")
     # Preparing the response matrix calculation
     matrixH, tabaHcoef, tabωminωmax = LinearResponse.PrepareM(params)
 

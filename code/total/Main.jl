@@ -21,6 +21,9 @@ include("../gas/Main.jl")
 include("../stellar/Main.jl")
 
 include("FindModes.jl")
+include("ModeShape.jl")
+include("SaveData.jl")
+
 
 const pos_threadid = get_pos_threadid()
 
@@ -143,6 +146,11 @@ function main()
         println("List of the unstable modes : ")
         display(tab_modes)
 
+
+        println("--------------------------------")
+        println("Plotting the unstable modes ...")
+        println("--------------------------------")
+
         plt = scatter( real.(tab_modes), imag.(tab_modes),
                 xlabel=L"\mathrm{Re}\, \omega", ylabel=L"\mathrm{Im}\, \omega", 
                 title="Modes of the gas+stars",
@@ -158,8 +166,25 @@ function main()
         display(plt)
         readline()
 
-        # TODO : mode shape
-        # TODO : save data
+
+        println("--------------------------------")
+        println("Computing the shape of the modes ...")
+        println("--------------------------------")
+
+        Lmax = 2.0
+
+        nbx = 100
+        nby = 100
+
+        plot_shape_modes_total!(Lmax, nbx, nby, tab_modes, model_gas, tables_basis, matrix_arrays,
+                                FHT, tabaHcoef, tabωminωmax, params)
+
+        
+        println("--------------------------------")
+        println("Saving data ...")
+        println("--------------------------------")     
+
+        save_data_total!(tab_modes, separation)
 
         return nothing
 
