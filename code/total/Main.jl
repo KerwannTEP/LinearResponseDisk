@@ -19,7 +19,8 @@ include("Tools.jl")
 
 include("../gas/Main.jl")
 include("../stellar/Main.jl")
-# include("Matrix.jl")
+
+include("FindModes.jl")
 
 const pos_threadid = get_pos_threadid()
 
@@ -43,7 +44,7 @@ function main()
 
         params_model = ParametersGas(G, pref_polytrope, exp_polytrope,
                                     ad, ab, ah, Md, Mb, Mh)
-        model = ModelGas(_Sigma0_KP, _psi0_KP, 
+        model_gas = ModelGas(_Sigma0_KP, _psi0_KP, 
                         _d_Sigma0_dR_KP, _d_psi0_dR_KP,
                         _d2_Sigma0_dR2_KP, _d2_psi0_dR2_KP,
                         _d3_Sigma0_dR_KP, _d3_psi0_dR3_KP,
@@ -68,7 +69,7 @@ function main()
                                     zeros(Float64, nmax+1, nbxi))
 
         @time fill_tables!(tables_basis)
-        @time matrix_arrays = MatrixArrays_create(model, tables_basis)
+        @time matrix_arrays = MatrixArrays_create(model_gas, tables_basis)
 
         ##############################
         # Stellar component
@@ -107,92 +108,52 @@ function main()
         println("Sampling the frequency space ...")
         println("--------------------------------")
 
-        nbRe = 50
-        nbIm = 50
-        nbomega = nbRe * nbIm
+        nbRe = 200
+        nbIm = 200
 
         omegaReMin = 0.0
         omegaReMax = 1.0
         omegaImMin = 0.0001
-        omegaImMax = 0.5
+        omegaImMax = 0.1
 
-        tabReOmega = range(omegaReMin, omegaReMax, length=nbRe)
-        tabImOmega = range(omegaImMin, omegaImMax, length=nbIm)
+        plot_frequency_space_total!(omegaReMin, omegaReMax, nbRe, omegaImMin, omegaImMax, nbIm,
+                                model_gas, tables_basis, matrix_arrays, FHT, tabaHcoef,
+                                tabωminωmax, params)
 
-        tabLog10AbsDet = zeros(Float64, nbomega)
-        tabAngDet = zeros(Float64, nbomega)
-
-        # Set up the P and L matrices
-        matrixP_list = [zeros(ComplexF64, nbasis, nbasis) for i=1:Threads.nthreads()]
-        matrixL_list = [zeros(ComplexF64, nbasis, nbasis) for i=1:Threads.nthreads()]
-
-        # Set up the H matrix
-        matrixH_list = [zeros(ComplexF64, nbasis, nbasis) for i=1:Threads.nthreads()]
-        FHT_list = [deepcopy(FHT) for k=1:Threads.nthreads()]
-
-        # Set up the full M matrix
-        matrixM_list = [zeros(ComplexF64, 2*nbasis, 2*nbasis) for i=1:Threads.nthreads()]
-
-        pos_threadid = get_pos_threadid()
-
-        p = Progress(nbomega)
-
-        Threads.@threads :static for index=1:nbomega
-            # index = iRe + (iIm-1)*nbRe
-            iIm = div(index-1, nbRe) + 1
-            iRe = index - (iIm-1)*nbRe
-
-            tid = Threads.threadid()
-            k = pos_threadid[tid]
-
-            omega = tabReOmega[iRe] + 1im * tabImOmega[iIm]
-
-            # Fill matrices P and L
-            fill_matrix_P_L!(matrixP_list[k], matrixL_list[k], omega, model, tables_basis, matrix_arrays)
-
-            # Fill matrix H
-            fill!(matrixH_list[k],0.0 + 0.0*im)
-            LinearResponse.tabM!(omega,matrixH_list[k],tabaHcoef,tabωminωmax,FHT_list[k],params)
-
-            # Construct the full matrix M
-            matrixM_list[k] = [ (matrixP_list[k] + matrixL_list[k])    matrixL_list[k] ; 
-                                 matrixH_list[k]                       matrixH_list[k] ]
-
-            # Compute the dispersion relation det(I-M)
-            logabsdetE, exp_ang = logabsdet(I - matrixM_list[k])
-            tabLog10AbsDet[index] = logabsdetE / log(10.0)
-            tabAngDet[index] = angle(exp_ang)
-
-            next!(p)
-
-        end
 
         println("--------------------------------")
-        println("Plotting frequency space ...")
+        println("Searching for unstable modes ...")
         println("--------------------------------")
 
-        plt = contourf(tabReOmega, tabImOmega, tabLog10AbsDet, 
-                    xlabel=L"\mathrm{Re}\, \omega", ylabel=L"\mathrm{Im}\, \omega", 
-                    title=L"\log |\det (\mathbf{I} - \mathbf{H})|",
-                    # size=(500,600), 
-                    legend=true)
+        omegaReMin = 0.0
+        omegaReMax = 1.0
+        omegaImMin = 0.0001
+        omegaImMax = 0.1
+
+        nbRe = 10
+        nbIm = 10
+        separation = 0.01
+
+        tab_modes = find_modes_total(omegaReMin, omegaReMax, nbRe,
+                                omegaImMin, omegaImMax, nbIm,
+                                model_gas, tables_basis, matrix_arrays, 
+                                FHT, tabaHcoef, tabωminωmax, params,
+                                separation)
+
+        println("List of the unstable modes : ")
+        display(tab_modes)
+
+        plt = scatter( real.(tab_modes), imag.(tab_modes),
+                xlabel=L"\mathrm{Re}\, \omega", ylabel=L"\mathrm{Im}\, \omega", 
+                title="Modes of the gas+stars",
+                xlims=(omegaReMin, omegaReMax),
+                ylims=(omegaImMin, omegaImMax),
+                c=:red,
+                frame=:box,
+                legend=false)
 
         mkpath("data/figures/")
-        savefig(plt, "data/figures/logabs_detE_eps_kuzmin_eps_$(eps).pdf")
-
-        display(plt)
-        readline()
-
-    
-        plt = contourf(tabReOmega, tabImOmega, tabAngDet, 
-                    xlabel=L"\mathrm{Re}\, \omega", ylabel=L"\mathrm{Im}\, \omega", 
-                    title=L"\mathrm{arg} (\mathbf{I} - \mathbf{H})",
-                    c=:hsv, linewidth=0, linecolor=:transparent,
-                    # size=(500,600), 
-                    legend=false)
-                
-        mkpath("data/figures/")
-        savefig(plt, "data/figures/angle_detE_eps_kuzmin_eps_$(eps).pdf")
+        savefig(plt, "data/figures/modes_total.pdf")
 
         display(plt)
         readline()

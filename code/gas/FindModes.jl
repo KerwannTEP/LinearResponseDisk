@@ -131,7 +131,7 @@ function plot_frequency_space_gas!(omegaReMin::Float64, omegaReMax::Float64, nbR
     plt = contourf(tabReOmega, tabImOmega, tabLog10AbsDet, 
                 xlabel=L"\mathrm{Re}\, \omega", ylabel=L"\mathrm{Im}\, \omega", 
                 title=L"\log |\det (\mathbf{I} - \mathbf{M})|",
-                legend=false)
+                legend=true)
 
     mkpath("data/figures/")
     savefig(plt, "data/figures/logabs_detE_eps_kuzmin_eps_$(eps).pdf")

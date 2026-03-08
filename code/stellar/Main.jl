@@ -61,6 +61,7 @@ function main_stellar()
     tab_modes = find_modes_stellar(omegaReMin, omegaReMax, nbRe, omegaImMin, omegaImMax, nbIm,
                                    FHT, tabaHcoef, tabωminωmax, params, separation)
 
+    println("List of the unstable modes : ")
     display(tab_modes)
 
 
