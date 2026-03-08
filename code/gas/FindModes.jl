@@ -141,7 +141,7 @@ function plot_frequency_space_gas!(omegaReMin::Float64, omegaReMax::Float64, nbR
 
     plt = contourf(tabReOmega, tabImOmega, tabAngDet, 
                 xlabel=L"\mathrm{Re}\, \omega", ylabel=L"\mathrm{Im}\, \omega", 
-                title=L"\mathrm{arg} (\mathbf{I} - \mathbf{M})",
+                title=L"\mathrm{arg}\, \det(\mathbf{I} - \mathbf{M})",
                 c=:hsv, linewidth=0, linecolor=:transparent,
                 legend=false)
             

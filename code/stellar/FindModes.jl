@@ -120,7 +120,7 @@ function plot_frequency_space_stellar!(omegaReMin::Float64, omegaReMax::Float64,
    
     plt = contourf(tabReOmega, tabImOmega, tabAngDet, 
                 xlabel=L"\mathrm{Re}\, \omega", ylabel=L"\mathrm{Im}\, \omega", 
-                title=L"\mathrm{arg} (\mathbf{I} - \mathbf{H})",
+                title=L"\mathrm{arg}\, \det(\mathbf{I} - \mathbf{H})",
                 c=:hsv, linewidth=0, linecolor=:transparent,
                 legend=false)
             

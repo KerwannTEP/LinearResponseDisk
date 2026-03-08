@@ -106,7 +106,7 @@ function find_modes_total(omegaReMin::Float64, omegaReMax::Float64, nbRe::Int64,
                                                         params)
         tab_omega[index] = omega 
         tab_log10absdetE[index] = log10absdetE
-        
+
         next!(p)
 
     end
@@ -188,7 +188,7 @@ function plot_frequency_space_total!(omegaReMin::Float64, omegaReMax::Float64, n
 
     plt = contourf(tabReOmega, tabImOmega, tabLog10AbsDet, 
                 xlabel=L"\mathrm{Re}\, \omega", ylabel=L"\mathrm{Im}\, \omega", 
-                title=L"\log |\det (\mathbf{I} - \mathbf{H})|",
+                title=L"\log |\det (\mathbf{I} - \mathbf{M})|",
                 legend=true)
 
     mkpath("data/figures/")
@@ -200,7 +200,7 @@ function plot_frequency_space_total!(omegaReMin::Float64, omegaReMax::Float64, n
 
     plt = contourf(tabReOmega, tabImOmega, tabAngDet, 
                 xlabel=L"\mathrm{Re}\, \omega", ylabel=L"\mathrm{Im}\, \omega", 
-                title=L"\mathrm{arg} (\mathbf{I} - \mathbf{H})",
+                title=L"\mathrm{arg}\, \det (\mathbf{I} - \mathbf{M})",
                 c=:hsv, linewidth=0, linecolor=:transparent,
                 legend=false)
             
