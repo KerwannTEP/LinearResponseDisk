@@ -2,13 +2,71 @@
 # Find location of the modes
 ########################################################################################################################
 
+function _log10detabsE(omega::ComplexF64, nbasis::Int64,
+                       FHT::FiniteHilbertTransform.AbstractFHT,
+                       tabaHcoef::Array{Float64,4},
+                       tabωminωmax::Matrix{Float64},
+                       params::LinearResponse.LinearParameters)
+
+    matrixH = zeros(ComplexF64, nbasis, nbasis)
+    LinearResponse.tabM!(omega,matrixH,tabaHcoef,tabωminωmax,FHT,params)
+
+    log10absdetE = logabsdet(I - matrixH)[1] / log(10.0)
+
+    return log10absdetE
+
+end
+
+
+function local_minimize_log10absdetE(omega0::ComplexF64, nbasis::Int64,
+                                    FHT::FiniteHilbertTransform.AbstractFHT,
+                                    tabaHcoef::Array{Float64,4},
+                                    tabωminωmax::Matrix{Float64},
+                                    params::LinearResponse.LinearParameters;
+                                    step=0.01, error_z::Float64=1e-5, logabsdet_cutoff::Float64=log(1e-15),
+                                    maxiter=200)
+
+    omega = omega0
+    best = _log10detabsE(omega, nbasis, FHT, tabaHcoef, tabωminωmax, params)
+
+    for k in 1:maxiter
+        improved = false
+
+        for domega in ( step, -step, step*im, -step*im,
+                    step*(1+im), step*(1-im),
+                   -step*(1+im), -step*(1-im) )
+
+            omega_test = omega + domega
+            val = _log10detabsE(omega_test, nbasis, FHT, tabaHcoef, tabωminωmax, params)
+
+            if val < best
+                omega = omega_test
+                best = val
+                improved = true
+            end
+        end
+
+        if !improved
+            step *= 0.5
+        end
+
+        if ((step < error_z) || (best < logabsdet_cutoff))
+            return omega, best
+        end
+    end
+
+    # No minimum found
+    return -Inf, Inf
+end
+
+
 function find_modes_stellar(omegaReMin::Float64, omegaReMax::Float64, nbRe::Int64,
-                             omegaImMin::Float64, omegaImMax::Float64, nbIm::Int64,
-                            FHT::FiniteHilbertTransform.AbstractFHT,
-                            tabaHcoef::Array{Float64,4},
-                            tabωminωmax::Matrix{Float64},
-                            params::LinearResponse.LinearParameters,
-                            separation::Float64=0.01)
+                    omegaImMin::Float64, omegaImMax::Float64, nbIm::Int64, 
+                    FHT::FiniteHilbertTransform.AbstractFHT,
+                    tabaHcoef::Array{Float64,4},
+                    tabωminωmax::Matrix{Float64},
+                    params::LinearResponse.LinearParameters,
+                    separation::Float64=0.01)
 
     nbomega = nbRe * nbIm
 
@@ -19,32 +77,21 @@ function find_modes_stellar(omegaReMin::Float64, omegaReMax::Float64, nbRe::Int6
     tab_omega = zeros(ComplexF64, nbomega)
     tab_log10absdetE = zeros(ComplexF64, nbomega)
 
-
-    matrixH_list = [zeros(ComplexF64, nbasis, nbasis) for i=1:Threads.nthreads()]
     FHT_list = [deepcopy(FHT) for k=1:Threads.nthreads()]
 
     p = Progress(nbomega)
 
     Threads.@threads for index=1:nbomega
-        startingomg = tab_omega0[index]
+        omega0 = tab_omega0[index]
 
         tid = Threads.threadid()
         k = pos_threadid[tid]
+        
+        omega, log10absdetE = local_minimize_log10absdetE(omega0, nbasis, FHT_list[k], tabaHcoef, tabωminωmax,
+                                                          params)
+        tab_omega[index] = omega 
+        tab_log10absdetE[index] = log10absdetE
 
-        identity_matrix = LinearResponse.make_identity_matrix(nbasis)
-
-        fill!(matrixH_list[k],0.0 + 0.0*im)
-        bestomg,detval = LinearResponse.FindDeterminantZero(startingomg,identity_matrix,matrixH_list[k],FHT_list[k],tabaHcoef,tabωminωmax,params)
-
-        if !isnan(bestomg)
-            tab_omega[index] = bestomg 
-            tab_log10absdetE[index] = detval
-        else
-            tab_omega[index] = -Inf
-            tab_log10absdetE[index] = Inf
-        end
-
-                
         next!(p)
 
     end
@@ -56,11 +103,9 @@ function find_modes_stellar(omegaReMin::Float64, omegaReMax::Float64, nbRe::Int6
 end
 
 
-
 ########################################################################################################################
 # Plot the location of the modes
 ########################################################################################################################
-
 
 function plot_frequency_space_stellar!(omegaReMin::Float64, omegaReMax::Float64, nbRe::Int64,
                                        omegaImMin::Float64, omegaImMax::Float64, nbIm::Int64,

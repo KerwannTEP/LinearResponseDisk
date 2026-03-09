@@ -37,9 +37,16 @@ function stellar_model_setup()
     # Model DF
     ##############################
 
-    mDF = 5 #1
+    mDF = 4 #3 #2 #5 #1
     distributionfunction = ToomreDisc(model, mDF, G)
     dfname = "$(modelname)_m_$(mDF)"
+
+    # Parameter for thin-disc DF :
+    # Is the DF even w.r.t L, or does it vanishes smoothly for L<=0 (e.g., with F(L)->0 for L->0+ ) ?
+    # isEven = true if the DF is even 
+    # isEven = false if it vanishes smoothly for L<=0
+    # The Miyamoto (1971) DF is even, so this parameter is set to true
+    isEven = true
 
     #####
     # Parameters
@@ -57,7 +64,9 @@ function stellar_model_setup()
     Orbitalparams = OrbitalElements.OrbitalParameters(;rmin=rmin,rmax=rmax,EDGE=EDGE,TOLECC=TOLECC)
     FHT = FiniteHilbertTransform.LegendreFHT(Ku)
 
-    params = LinearResponse.LinearParameters(basis;Orbitalparams=Orbitalparams,Ω₀=frequency_scale(model),
+    params = LinearResponse.LinearParameters(basis;Orbitalparams=Orbitalparams,
+                                         isEven=isEven,
+                                         Ω₀=frequency_scale(model),
                                          Ku=Ku,Kv=Kv,Kw=Kw,
                                          VMAPN=VMAPN,ADAPTIVEKW=ADAPTIVEKW,KuTruncation=KuTruncation,
                                          modelname=modelname,dfname=dfname,
