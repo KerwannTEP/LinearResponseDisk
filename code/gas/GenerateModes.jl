@@ -10,7 +10,7 @@ include("ModeShape.jl")
 include("SaveData.jl")
 
 
-function main_gas()
+function generate_modes_gas!()
 
     println("--------------------------------")
     println("Creating gas model ...")

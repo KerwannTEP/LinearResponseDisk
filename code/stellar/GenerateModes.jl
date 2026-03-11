@@ -4,7 +4,7 @@ include("ModeShape.jl")
 include("SaveData.jl")
 
 
-function main_stellar()
+function generate_modes_stellar!()
 
     println("--------------------------------")
     println("Creating stellar model ...")
