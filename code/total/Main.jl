@@ -17,8 +17,8 @@ include("Args.jl")
 include("Multithreading.jl")
 include("Tools.jl")
 
-include("../gas/GenerateModes.jl")
-include("../stellar/GenerateModes.jl")
+include("../gas/Gas.jl")
+include("../stellar/Stellar.jl")
 
 
 include("FindModes.jl")
@@ -31,3 +31,4 @@ const pos_threadid = get_pos_threadid()
 
 
 generate_modes!()
+# compute_dominant_modes!()

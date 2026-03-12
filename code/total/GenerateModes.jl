@@ -1,5 +1,3 @@
-
-
 function generate_modes!()
 
     if (HAS_GAS && !HAS_STARS) # Gas and no stars
@@ -54,7 +52,7 @@ function generate_modes!()
         println("--------------------------------")
         println("Creating the stellar model ...")
 
-        model, FHT, basis, params, distributionfunction = stellar_model_setup()
+        model, FHT, basis, params, distributionfunction = stellar_model_setup_even()
 
         println("--------------------------------")
         println("Constructing W matrices ...")
@@ -160,6 +158,121 @@ function generate_modes!()
         save_data_total!(tab_modes, separation)
 
         return nothing
+
+    end
+
+end
+
+
+function compute_dominant_modes!()
+
+    if (HAS_GAS && !HAS_STARS) # Gas and no stars
+        compute_dominant_modes_gas!()
+
+    elseif (HAS_STARS && !HAS_GAS) # Stars and no gas
+        compute_dominant_modes_stellar!()
+
+    else # Stars and gas
+
+        ##############################
+        # Gas component
+        ##############################
+
+        println("--------------------------------")
+        println("Creating the gas model ...")
+        println("gamma = ", pref_polytrope)
+
+        params_model = ParametersGas(G, pref_polytrope, exp_polytrope,
+                                    ad, ab, ah, Md, Mb, Mh)
+        model_gas = ModelGas(_Sigma0_KP, _psi0_KP, 
+                        _d_Sigma0_dR_KP, _d_psi0_dR_KP,
+                        _d2_Sigma0_dR2_KP, _d2_psi0_dR2_KP,
+                        _d3_Sigma0_dR_KP, _d3_psi0_dR3_KP,
+                        params_model)
+
+
+        # Use Clutton-Brock+72
+        # https://articles.adsabs.harvard.edu/pdf/1972Ap%26SS..16..101C
+
+        println("--------------------------------")
+        println("Constructing the basis ...")
+
+        params_basis = ParametersBasis(G, ad)
+        tables_basis = TableBasis(params_basis, m, nmax, nbxi,
+                                    zeros(Float64, nbxi),
+                                    zeros(Float64, nbxi),
+                                    zeros(Float64, nmax+1, nbxi),
+                                    zeros(Float64, nmax+1, nbxi),
+                                    zeros(Float64, nmax+1, nbxi),
+                                    zeros(Float64, nmax+1, nbxi),
+                                    zeros(Float64, nmax+1, nbxi),
+                                    zeros(Float64, nmax+1, nbxi))
+
+        @time fill_tables!(tables_basis)
+        @time matrix_arrays = MatrixArrays_create(model_gas, tables_basis)
+
+        ##############################
+        # Stellar component
+        ##############################
+
+        println("--------------------------------")
+        println("Creating the stellar model ...")
+
+        model, FHT, basis, params, distributionfunction = stellar_model_setup()
+
+        println("--------------------------------")
+        println("Constructing W matrices ...")
+        # call the function to construct W matrices
+        LinearResponse.RunWmat(model,FHT,basis,params)
+
+        println("--------------------------------")
+        println("Computing the G functions ...")
+        # call the function to compute G(u) functions
+        LinearResponse.RunGfunc(distributionfunction,FHT,params)
+
+        println("--------------------------------")
+        println("Computing the Xi decomposition coefficients ...")
+        # call the function to compute Xi decomposition coefficients
+        LinearResponse.compute_response_coefficients(FHT,params)
+
+        println("--------------------------------")
+        println("Preparing the stellar matrix H ...")
+        matrixH, tabaHcoef, tabωminωmax = LinearResponse.PrepareM(params)
+
+
+        ##############################
+        # Total component component
+        ##############################
+
+        println("--------------------------------")
+        println("Searching for unstable modes ...")
+        println("--------------------------------")
+
+        omegaReMin = 0.0
+        omegaReMax = 1.0
+        omegaImMin = 0.0001
+        omegaImMax = 0.1
+
+        nbRe = 10
+        nbIm = 10
+        separation = 0.01
+
+        omega_dominant = find_dominant_modes_total(omegaReMin, omegaReMax, nbRe,
+                                omegaImMin, omegaImMax, nbIm,
+                                model_gas, tables_basis, matrix_arrays, 
+                                FHT, tabaHcoef, tabωminωmax, params,
+                                separation)
+
+
+        println("--------------------------------")
+        println("Saving data ...")
+        println("--------------------------------")     
+
+        println("Dominant mode : $(omega_dominant)")
+
+        save_dominant_mode_total!(omega_dominant, separation)
+
+        return nothing 
 
     end
 

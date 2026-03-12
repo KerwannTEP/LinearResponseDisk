@@ -1,16 +1,10 @@
-include("Model.jl")
-include("FindModes.jl")
-include("ModeShape.jl")
-include("SaveData.jl")
-
-
 function generate_modes_stellar!()
 
     println("--------------------------------")
     println("Creating stellar model ...")
     println("--------------------------------")
 
-    model, FHT, basis, params, distributionfunction = stellar_model_setup()
+    model, FHT, basis, params, distributionfunction = stellar_model_setup_even()
 
     println("--------------------------------")
     println("Constructing W matrices ...")
@@ -110,6 +104,65 @@ function generate_modes_stellar!()
     println("--------------------------------")
 
     save_data_stellar!(tab_modes, separation)
+
+    return nothing 
+
+end
+
+
+function compute_dominant_modes_stellar!()
+
+    println("--------------------------------")
+    println("Creating stellar model ...")
+    println("--------------------------------")
+
+    model, FHT, basis, params, distributionfunction = stellar_model_setup()
+
+    println("--------------------------------")
+    println("Constructing W matrices ...")
+    # call the function to construct W matrices
+    LinearResponse.RunWmat(model,FHT,basis,params)
+
+    println("--------------------------------")
+    println("Computing the G functions ...")
+    # call the function to compute G(u) functions
+    LinearResponse.RunGfunc(distributionfunction,FHT,params)
+
+    println("--------------------------------")
+    println("Computing the Xi decomposition coefficients ...")
+    # call the function to compute Xi decomposition coefficients
+    LinearResponse.compute_response_coefficients(FHT,params)
+
+    println("--------------------------------")
+    println("Preparing the stellar matrix H ...")
+    # Preparing the response matrix calculation
+    matrixH, tabaHcoef, tabωminωmax = LinearResponse.PrepareM(params)
+
+
+    println("--------------------------------")
+    println("Searching for unstable modes ...")
+    println("--------------------------------")
+
+    omegaReMin = 0.0
+    omegaReMax = 1.0
+    omegaImMin = 0.0001
+    omegaImMax = 0.1
+
+    nbRe = 20
+    nbIm = 20
+
+    separation = 0.01
+    omega_dominant = find_dominant_modes_stellar(omegaReMin, omegaReMax, nbRe, omegaImMin, omegaImMax, nbIm,
+                                   FHT, tabaHcoef, tabωminωmax, params, separation)
+
+
+    println("--------------------------------")
+    println("Saving data ...")
+    println("--------------------------------")
+
+    println("Dominant mode : $(omega_dominant)")
+
+    save_dominant_mode_stellar!(omega_dominant, separation)
 
     return nothing 
 

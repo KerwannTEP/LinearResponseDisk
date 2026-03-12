@@ -118,6 +118,29 @@ function find_modes_total(omegaReMin::Float64, omegaReMax::Float64, nbRe::Int64,
 end
 
 
+function find_dominant_modes_total(omegaReMin::Float64, omegaReMax::Float64, nbRe::Int64,
+                    omegaImMin::Float64, omegaImMax::Float64, nbIm::Int64,
+                    model::ModelGas, tables_basis::TableBasis, 
+                    matrix_arrays::MatrixArrays, 
+                    FHT::FiniteHilbertTransform.AbstractFHT,
+                    tabaHcoef::Array{Float64,4},
+                    tabωminωmax::Matrix{Float64},
+                    params::LinearResponse.LinearParameters,
+                    separation::Float64=0.01)
+
+    tab_modes = find_modes_total(omegaReMin, omegaReMax, nbRe,
+                                omegaImMin, omegaImMax, nbIm,
+                                model, tables_basis, matrix_arrays, 
+                                FHT, tabaHcoef, tabωminωmax, params,
+                                separation)
+
+    sort!(tab_modes, by = x->abs(imag(x)))
+
+    return tab_modes[end]
+
+end
+
+
 ########################################################################################################################
 # Plot the location of the modes
 ########################################################################################################################

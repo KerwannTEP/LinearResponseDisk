@@ -103,6 +103,24 @@ function find_modes_stellar(omegaReMin::Float64, omegaReMax::Float64, nbRe::Int6
 end
 
 
+function find_dominant_modes_stellar(omegaReMin::Float64, omegaReMax::Float64, nbRe::Int64,
+                    omegaImMin::Float64, omegaImMax::Float64, nbIm::Int64, 
+                    FHT::FiniteHilbertTransform.AbstractFHT,
+                    tabaHcoef::Array{Float64,4},
+                    tabωminωmax::Matrix{Float64},
+                    params::LinearResponse.LinearParameters,
+                    separation::Float64=0.01)
+
+    tab_modes = find_modes_stellar(omegaReMin, omegaReMax, nbRe, omegaImMin, omegaImMax, nbIm,
+                                   FHT, tabaHcoef, tabωminωmax, params, separation)
+
+    sort!(tab_modes, by = x->abs(imag(x)))
+
+    return tab_modes[end]
+
+end
+
+
 ########################################################################################################################
 # Plot the location of the modes
 ########################################################################################################################
