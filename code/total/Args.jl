@@ -73,6 +73,14 @@ tabargs = ArgParseSettings()
     help = "Total mass of the stellar disk. Default: 1.0"
     arg_type = Float64
     default = 1.0
+    "--mM"
+    help = "Anisotropy of the stellar thin disk (Miyamoto 1971). Isotropic: 0, Fully circular: +Inf. Default: 0"
+    arg_type = Int64
+    default = 0
+    "--alphaM"
+    help = "Rotational parameter of the stellar thin disk (Miyamoto 1971). Non-rotating: 0.0"
+    arg_type = Float64
+    default = 0.0
     "--n1max"
     help = "Maximum number of radial resonances to consider. Default: 5"
     arg_type = Int64
@@ -151,6 +159,8 @@ const nbxi = parsed_args["nbxi"]
 # Parameters of the stellar model
 const bc = parsed_args["bc"]
 const M = parsed_args["M"]
+const mM = parsed_args["mM"]
+const alphaM = parsed_args["alphaM"]
 const n1max = parsed_args["n1max"]
 const Ku = parsed_args["Ku"]
 const Kv = parsed_args["Kv"]
@@ -163,6 +173,7 @@ const ADAPTIVEKW = parsed_args["ADAPTIVEKW"]
 
 @assert (bc > 0.0) "ERROR : bc <= 0.0"
 @assert (M >= 0.0) "ERROR : M < 0.0"
+@assert (m >= 0) "ERROR : mM < 0"
 @assert (n1max >= 0) "ERROR : n1max < 0"
 @assert (Ku > 0) "ERROR : Ku <= 0"
 @assert (Kv > 0) "ERROR : Kv <= 0"

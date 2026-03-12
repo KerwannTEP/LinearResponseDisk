@@ -52,26 +52,26 @@ function generate_modes!()
         println("--------------------------------")
         println("Creating the stellar model ...")
 
-        model, FHT, basis, params, distributionfunction = stellar_model_setup_even()
+        model_even, FHT_even, basis_even, params_even, distributionfunction_even = stellar_model_setup_even()
 
         println("--------------------------------")
         println("Constructing W matrices ...")
         # call the function to construct W matrices
-        LinearResponse.RunWmat(model,FHT,basis,params)
+        LinearResponse.RunWmat(model_even,FHT_even,basis_even,params_even)
 
         println("--------------------------------")
         println("Computing the G functions ...")
         # call the function to compute G(u) functions
-        LinearResponse.RunGfunc(distributionfunction,FHT,params)
+        LinearResponse.RunGfunc(distributionfunction_even,FHT_even,params_even)
 
         println("--------------------------------")
         println("Computing the Xi decomposition coefficients ...")
         # call the function to compute Xi decomposition coefficients
-        LinearResponse.compute_response_coefficients(FHT,params)
+        LinearResponse.compute_response_coefficients(FHT_even,params_even)
 
         println("--------------------------------")
         println("Preparing the stellar matrix H ...")
-        matrixH, tabaHcoef, tabωminωmax = LinearResponse.PrepareM(params)
+        matrixH_even, tabaHcoef_even, tabωminωmax_even = LinearResponse.PrepareM(params_even)
 
 
         ##############################
@@ -91,8 +91,8 @@ function generate_modes!()
         omegaImMax = 0.1
 
         plot_frequency_space_total!(omegaReMin, omegaReMax, nbRe, omegaImMin, omegaImMax, nbIm,
-                                model_gas, tables_basis, matrix_arrays, FHT, tabaHcoef,
-                                tabωminωmax, params)
+                                model_gas, tables_basis, matrix_arrays, FHT_even, tabaHcoef_even,
+                                tabωminωmax_even, params_even)
 
 
         println("--------------------------------")
@@ -111,7 +111,7 @@ function generate_modes!()
         tab_modes = find_modes_total(omegaReMin, omegaReMax, nbRe,
                                 omegaImMin, omegaImMax, nbIm,
                                 model_gas, tables_basis, matrix_arrays, 
-                                FHT, tabaHcoef, tabωminωmax, params,
+                                FHT_even, tabaHcoef_even, tabωminωmax_even, params_even,
                                 separation)
 
         println("List of the unstable modes : ")
@@ -148,7 +148,7 @@ function generate_modes!()
         nby = 100
 
         plot_shape_modes_total!(Lmax, nbx, nby, tab_modes, model_gas, tables_basis, matrix_arrays,
-                                FHT, tabaHcoef, tabωminωmax, params)
+                                FHT_even, tabaHcoef_even, tabωminωmax_even, params_even)
 
         
         println("--------------------------------")
@@ -218,26 +218,26 @@ function compute_dominant_modes!()
         println("--------------------------------")
         println("Creating the stellar model ...")
 
-        model, FHT, basis, params, distributionfunction = stellar_model_setup()
+        model_even, FHT_even, basis_even, params_even, distributionfunction_even = stellar_model_setup_even()
 
         println("--------------------------------")
         println("Constructing W matrices ...")
         # call the function to construct W matrices
-        LinearResponse.RunWmat(model,FHT,basis,params)
+        LinearResponse.RunWmat(model_even,FHT_even,basis_even,params_even)
 
         println("--------------------------------")
         println("Computing the G functions ...")
         # call the function to compute G(u) functions
-        LinearResponse.RunGfunc(distributionfunction,FHT,params)
+        LinearResponse.RunGfunc(distributionfunction_even,FHT_even,params_even)
 
         println("--------------------------------")
         println("Computing the Xi decomposition coefficients ...")
         # call the function to compute Xi decomposition coefficients
-        LinearResponse.compute_response_coefficients(FHT,params)
+        LinearResponse.compute_response_coefficients(FHT_even,params_even)
 
         println("--------------------------------")
         println("Preparing the stellar matrix H ...")
-        matrixH, tabaHcoef, tabωminωmax = LinearResponse.PrepareM(params)
+        matrixH_even, tabaHcoef_even, tabωminωmax_even = LinearResponse.PrepareM(params_even)
 
 
         ##############################
@@ -260,7 +260,7 @@ function compute_dominant_modes!()
         omega_dominant = find_dominant_modes_total(omegaReMin, omegaReMax, nbRe,
                                 omegaImMin, omegaImMax, nbIm,
                                 model_gas, tables_basis, matrix_arrays, 
-                                FHT, tabaHcoef, tabωminωmax, params,
+                                FHT_even, tabaHcoef_even, tabωminωmax_even, params_even,
                                 separation)
 
 

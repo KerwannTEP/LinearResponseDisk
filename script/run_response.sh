@@ -23,13 +23,16 @@ nbxi=200            # Number of nodes for the xi-integration (radial integral)
 # Stellar component
 bc=1.0              # Characteristic length of the stellar disk
 M=1.0               # Total mass of the stellar disk
+mM=4                # Anisotropy of the stellar thin disk (Miyamoto 1971)
+alphaM=0.0          # Rotational parameter of the stellar thin disk (Miyamoto 1971)
+M=1.0               # Total mass of the stellar disk
 n1max=20            # Number of resonance numbers
 Ku=100              # Number of nodes for the u-Legendre integration (action integral). Also impact where the Legendre function calculation switch recursion algorithm from forward to backward
 Kv=200              # Number of nodes for the v-integration (action integral)
 Kw=200              # Number of nodes for the w-integration (angular Fourier transform)
 VMAPN=2             # Exponent for v-mapping (1 is linear)
 KuTruncation=10000  # Truncate Ku beyond this value
-VERBOSE=-1          # Verbosity
+VERBOSE=1           # Verbosity
 OVERWRITE=false     # If the quantities have already been pre-computed
 ADAPTIVEKW=false    # Use Adaptative Kw depending on the eccentricity of each orbits
 
@@ -40,6 +43,7 @@ julia -t 12 Main.jl --gas ${HAS_GAS} --stars ${HAS_STARS} --G ${G} --m ${m} \
                     --nmax ${nmax} --ad ${ad} --ab ${ab} --ah ${ah} \
                     --Md ${Md} --Mb ${Mb} --Mh ${Mh} --eps ${eps} \
                     --Gamma ${Gamma} --nbxi ${nbxi} --bc ${bc} --M ${M} \
+                    --mM ${mM} --alphaM ${alphaM} \
                     --n1max ${n1max} --Ku ${Ku} --Kv ${Kv} --Kw ${Kw} \
                     --VMAPN ${VMAPN} --KuTruncation ${KuTruncation} \
                     --VERBOSE ${VERBOSE} --OVERWRITE ${OVERWRITE} \

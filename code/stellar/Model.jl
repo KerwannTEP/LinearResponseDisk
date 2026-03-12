@@ -1,7 +1,7 @@
 # Adapted from https://github.com/JuliaStellarDynamics/LinearResponse.jl/blob/v0.11.0/examples/MestelZang/MestelUnstable.jl
 
 
-function stellar_model_setup()
+function stellar_model_setup_even()
 
     ##############################
     # Clutton-Brock (1972) basis
@@ -16,17 +16,17 @@ function stellar_model_setup()
     # modelname = "Toomre"
     # model = OrbitalElements.NumericalToomre(G=G, M=M, bc=bc)
     
-    modelname = "ToomreAnalytic"
+    modelname = "ToomreAnalytic_even"
     model = OrbitalElements.SemiAnalyticToomre(G=G, M=M, bc=bc)
 
     ##############################
     # Outputs directories
     ##############################
 
-    wmatdir="wmat/"
-    gfuncdir="gfunc/"
-    axidir = "xifunc/"
-    modedir = "xifunc/"
+    wmatdir="wmat_even/"
+    gfuncdir="gfunc_even/"
+    axidir = "xifunc_even/"
+    modedir = "xifunc_even/"
 
     mkpath(wmatdir)
     mkpath(gfuncdir)
@@ -34,19 +34,18 @@ function stellar_model_setup()
     mkpath(modedir)
 
     #############################
-    # Model DF
+    # Model : Lz-even DF
     ##############################
 
-    mDF = 4 #3 #2 #5 #1
-    distributionfunction = ToomreDisc(model, mDF, G)
-    dfname = "$(modelname)_m_$(mDF)"
+    distributionfunction = ToomreDisc(potential=model, mM=mM, G=G)
+    dfname = "$(modelname)_m_$(mM)"
 
     # Parameter for thin-disc DF :
-    # Is the DF even w.r.t L, or does it vanishes smoothly for L<=0 (e.g., with F(L)->0 for L->0+ ) ?
-    # isEven = true if the DF is even 
-    # isEven = false if it vanishes smoothly for L<=0
-    # The Miyamoto (1971) DF is even, so this parameter is set to true
-    isEven = true
+    # Does the DF vanishes smoothly for L<=0 (e.g., with F(L)->0 for L->0+ ) ?
+    # isVanishing = true if it does 
+    # isVanishing = false if it does not (e.g., it is smooth, and either even or odd w.r.t. Lz)
+    # The Miyamoto (1971) DF is smooth and even, so this parameter is set to false
+    isVanishing = false
 
     #####
     # Parameters
@@ -65,7 +64,87 @@ function stellar_model_setup()
     FHT = FiniteHilbertTransform.LegendreFHT(Ku)
 
     params = LinearResponse.LinearParameters(basis;Orbitalparams=Orbitalparams,
-                                         isEven=isEven,
+                                         isVanishing=isVanishing,
+                                         Ω₀=frequency_scale(model),
+                                         Ku=Ku,Kv=Kv,Kw=Kw,
+                                         VMAPN=VMAPN,ADAPTIVEKW=ADAPTIVEKW,KuTruncation=KuTruncation,
+                                         modelname=modelname,dfname=dfname,
+                                         wmatdir=wmatdir,gfuncdir=gfuncdir,axidir=axidir,modedir=modedir,
+                                         OVERWRITE=OVERWRITE,
+                                         lharmonic=m,n1max=n1max,
+                                         VERBOSE=VERBOSE)
+
+
+    return model, FHT, basis, params, distributionfunction
+
+end
+
+
+# TODO : rotating model
+function stellar_model_setup_odd()
+
+    ##############################
+    # Clutton-Brock (1972) basis
+    ##############################
+
+    basis = AstroBasis.CB72Basis(lmax=m,nradial=nbasis,G=G,rb=bc) 
+
+    ##############################
+    # Model Potential
+    ##############################
+
+    # modelname = "Toomre"
+    # model = OrbitalElements.NumericalToomre(G=G, M=M, bc=bc)
+    
+    modelname = "ToomreAnalytic_odd"
+    model = OrbitalElements.SemiAnalyticToomre(G=G, M=M, bc=bc)
+
+    ##############################
+    # Outputs directories
+    ##############################
+
+    wmatdir="wmat_odd/"
+    gfuncdir="gfunc_odd/"
+    axidir = "xifunc_odd/"
+    modedir = "xifunc_odd/"
+
+    mkpath(wmatdir)
+    mkpath(gfuncdir)
+    mkpath(axidir)
+    mkpath(modedir)
+
+    #############################
+    # Model : Lz-even DF
+    ##############################
+
+    distributionfunction = ToomreDiscOdd(potential=model, mM=mM, G=G)
+    dfname = "$(modelname)_m_$(mM)"
+
+    # Parameter for thin-disc DF :
+    # Does the DF vanishes smoothly for L<=0 (e.g., with F(L)->0 for L->0+ ) ?
+    # isVanishing = true if it does 
+    # isVanishing = false if it does not (e.g., it is smooth, and either even or odd w.r.t. Lz)
+    # The odd Miyamoto (1971) DF is smooth and odd, so this parameter is set to false
+    isVanishing = false
+
+    #####
+    # Parameters
+    #####
+
+    # OrbitalElements parameters
+    EDGE = 0.01
+    TOLECC = 0.01
+
+    # Radii for frequency truncations
+    rmin = 0.0
+    rmax = Inf
+
+
+    Orbitalparams = OrbitalElements.OrbitalParameters(;rmin=rmin,rmax=rmax,EDGE=EDGE,TOLECC=TOLECC)
+    FHT = FiniteHilbertTransform.LegendreFHT(Ku)
+
+    params = LinearResponse.LinearParameters(basis;Orbitalparams=Orbitalparams,
+                                         isVanishing=isVanishing,
                                          Ω₀=frequency_scale(model),
                                          Ku=Ku,Kv=Kv,Kw=Kw,
                                          VMAPN=VMAPN,ADAPTIVEKW=ADAPTIVEKW,KuTruncation=KuTruncation,
