@@ -4,7 +4,11 @@ function generate_modes!()
         generate_modes_gas!()
 
     elseif (HAS_STARS && !HAS_GAS) # Stars and no gas
-        generate_modes_stellar!()
+        if (alphaM == 0.0)
+            generate_modes_stellar!()
+        else
+            generate_modes_stellar_rotation!()
+        end
 
     else # Stars and gas
 

@@ -31,4 +31,4 @@ const pos_threadid = get_pos_threadid()
 
 
 generate_modes!()
-# compute_dominant_modes!()
+compute_dominant_modes!()
