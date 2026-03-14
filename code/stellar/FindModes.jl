@@ -11,7 +11,10 @@ function _log10detabsE(omega::ComplexF64, nbasis::Int64,
     matrixH = zeros(ComplexF64, nbasis, nbasis)
     LinearResponse.tabM!(omega,matrixH,tabaHcoef,tabωminωmax,FHT,params)
 
-    log10absdetE = logabsdet(I - matrixH)[1] / log(10.0)
+    # The matrix H is the stellar matrix for a self-consistent system of mass M 
+    # Hence the prefactor f_star * f_disk in front 
+    # See paper (to do)
+    log10absdetE = logabsdet(I - f_star * f_disk * matrixH)[1] / log(10.0)
 
     return log10absdetE
 
@@ -160,7 +163,10 @@ function plot_frequency_space_stellar!(omegaReMin::Float64, omegaReMax::Float64,
         fill!(matrixH_list[k],0.0 + 0.0*im)
         LinearResponse.tabM!(omega,matrixH_list[k],tabaHcoef,tabωminωmax,FHT_list[k],params)
 
-        logabsdetE, exp_ang = logabsdet(I - matrixH_list[k])
+        # The matrix H is the stellar matrix for a self-consistent system of mass M 
+        # Hence the prefactor f_star * f_disk in front 
+        # See paper (to do)
+        logabsdetE, exp_ang = logabsdet(I - f_star * f_disk * matrixH_list[k])
         tabLog10AbsDet[index] = logabsdetE / log(10.0)
         tabAngDet[index] = angle(exp_ang)
 
@@ -175,7 +181,7 @@ function plot_frequency_space_stellar!(omegaReMin::Float64, omegaReMax::Float64,
                 legend=true)
 
     mkpath("data/figures/")
-    savefig(plt, "data/figures/logabs_detE_toomre.pdf")
+    savefig(plt, "data/figures/logabs_detE_stars.pdf")
 
     display(plt)
     readline()
@@ -188,7 +194,7 @@ function plot_frequency_space_stellar!(omegaReMin::Float64, omegaReMax::Float64,
                 legend=false)
             
     mkpath("data/figures/")
-    savefig(plt, "data/figures/angle_detE_toomre.pdf")
+    savefig(plt, "data/figures/angle_detE_stars.pdf")
 
     display(plt)
     readline()

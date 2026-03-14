@@ -81,7 +81,7 @@ function generate_modes_stellar!()
                 legend=false)
 
     mkpath("data/figures/")
-    savefig(plt, "data/figures/modes_toomre.pdf")
+    savefig(plt, "data/figures/modes_stars.pdf")
 
     display(plt)
     readline()

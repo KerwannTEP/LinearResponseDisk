@@ -32,7 +32,7 @@ function plot_shape_modes_stellar!(Lmax::Float64, nbx::Int64, nby::Int64,
         end
     end
 
-    params_basis = ParametersBasis(G, bc)
+    params_basis = ParametersBasis(G, ac)
     tables_basis_plot = TableBasis(params_basis, m, nmax, nbxy,
                                 zeros(Float64, nbxy),
                                 zeros(Float64, nbxy),
@@ -58,9 +58,11 @@ function plot_shape_modes_stellar!(Lmax::Float64, nbx::Int64, nby::Int64,
         fill!(matrixH,0.0 + 0.0*im)
         LinearResponse.tabM!(omega,matrixH,tabaHcoef,tabωminωmax,FHT,params)
 
-
-        eigenvalues = eigvals(matrixH)
-        eigenvectors = eigvecs(matrixH)
+        # The matrix H is the stellar matrix for a self-consistent system of mass M 
+        # Hence the prefactor f_star * f_disk in front 
+        # See paper (to do)
+        eigenvalues = eigvals(f_disk * f_star * matrixH)
+        eigenvectors = eigvecs(f_disk * f_star * matrixH)
 
         # Find which one is the eigenvalue 1 (in practise, take the closest)
         dist2_min = Inf 
@@ -109,7 +111,7 @@ function plot_shape_modes_stellar!(Lmax::Float64, nbx::Int64, nby::Int64,
                         title=L"\delta \Sigma_{m=2}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
 
         mkpath("data/figures/")
-        savefig(plt, "data/figures/shape_mode_$(k)_toomre.pdf")
+        savefig(plt, "data/figures/shape_mode_$(k)_stars.pdf")
 
         display(plt)
         readline()

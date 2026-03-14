@@ -84,7 +84,7 @@ function generate_modes_gas!()
                 legend=false)
 
     mkpath("data/figures/")
-    savefig(plt, "data/figures/modes_kuzmin_eps_$(eps).pdf")
+    savefig(plt, "data/figures/modes_gas.pdf")
 
     display(plt)
     readline()
