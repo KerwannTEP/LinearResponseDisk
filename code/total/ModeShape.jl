@@ -18,8 +18,11 @@ function find_eigenmode(omega::ComplexF64, nbasis::Int64, model::ModelGas, table
     fill_matrix_P_L!(matrixP, matrixL, omega, model, tables_basis, matrix_arrays, true)
     LinearResponse.tabM!(omega,matrixH,tabaHcoef,tabωminωmax,FHT,params)
 
-    matrix_M = [ (matrixP + matrixL)    matrixL ; 
-                matrixH                matrixH ]
+    # The matrix H is the stellar matrix for a self-consistent system of mass M 
+    # Hence the prefactor f_star * f_disk in front 
+    # See paper (to do)
+    matrix_M = [ (matrixP + matrixL)     matrixL ; 
+                 f_disk*f_star*matrixH   f_disk*f_star*matrixH ]
 
     eigenvalues = eigvals(matrix_M)
     eigenvectors = eigvecs(matrix_M)
@@ -144,7 +147,7 @@ function plot_shape_modes_total!(Lmax::Float64, nbx::Int64, nby::Int64,
                         title=L"\delta \Sigma_{m=2}^{\mathrm{gas}}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
 
         mkpath("data/figures/")
-        savefig(plt, "data/figures/shape_mode_gas_$(k)_total_eps_$(eps).pdf")
+        savefig(plt, "data/figures/shape_mode_$(k)_total_gas.pdf")
 
         display(plt)
         readline()
@@ -158,7 +161,7 @@ function plot_shape_modes_total!(Lmax::Float64, nbx::Int64, nby::Int64,
                         title=L"\delta \Sigma_{m=2}^{\mathrm{stellar}}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
 
         mkpath("data/figures/")
-        savefig(plt, "data/figures/shape_mode_stellar_$(k)_total_eps_$(eps).pdf")
+        savefig(plt, "data/figures/shape_mode_$(k)_total_stars.pdf")
 
         display(plt)
         readline()

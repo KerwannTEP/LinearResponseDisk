@@ -20,8 +20,7 @@ function generate_modes!()
         println("Creating the gas model ...")
         println("gamma = ", pref_polytrope)
 
-        params_model = ParametersGas(G, pref_polytrope, exp_polytrope,
-                                    ad, ab, ah, Md, Mb, Mh)
+        params_model = ParametersGas(G, pref_polytrope, exp_polytrope)
         model_gas = ModelGas(_Sigma0_KP, _psi0_KP, 
                         _d_Sigma0_dR_KP, _d_psi0_dR_KP,
                         _d2_Sigma0_dR2_KP, _d2_psi0_dR2_KP,
@@ -35,7 +34,7 @@ function generate_modes!()
         println("--------------------------------")
         println("Constructing the basis ...")
 
-        params_basis = ParametersBasis(G, ad)
+        params_basis = ParametersBasis(G, ac)
         tables_basis = TableBasis(params_basis, m, nmax, nbxi,
                                     zeros(Float64, nbxi),
                                     zeros(Float64, nbxi),
@@ -186,8 +185,7 @@ function compute_dominant_modes!()
         println("Creating the gas model ...")
         println("gamma = ", pref_polytrope)
 
-        params_model = ParametersGas(G, pref_polytrope, exp_polytrope,
-                                    ad, ab, ah, Md, Mb, Mh)
+        params_model = ParametersGas(G, pref_polytrope, exp_polytrope)
         model_gas = ModelGas(_Sigma0_KP, _psi0_KP, 
                         _d_Sigma0_dR_KP, _d_psi0_dR_KP,
                         _d2_Sigma0_dR2_KP, _d2_psi0_dR2_KP,
@@ -201,7 +199,7 @@ function compute_dominant_modes!()
         println("--------------------------------")
         println("Constructing the basis ...")
 
-        params_basis = ParametersBasis(G, ad)
+        params_basis = ParametersBasis(G, ac)
         tables_basis = TableBasis(params_basis, m, nmax, nbxi,
                                     zeros(Float64, nbxi),
                                     zeros(Float64, nbxi),

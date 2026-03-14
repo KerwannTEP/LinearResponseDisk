@@ -17,8 +17,11 @@ function _log10detabsE(omega::ComplexF64, nbasis::Int64, model::ModelGas, tables
     LinearResponse.tabM!(omega,matrixH,tabaHcoef,tabωminωmax,FHT,params)
 
     # Construct the full matrix M
-    matrixM = [ (matrixP + matrixL)    matrixL ; 
-                matrixH                matrixH ]
+    # The matrix H is the stellar matrix for a self-consistent system of mass M 
+    # Hence the prefactor f_star * f_disk in front 
+    # See paper (to do)
+    matrixM = [ (matrixP + matrixL)     matrixL ; 
+                f_star*f_disk*matrixH   f_star*f_disk*matrixH ]
 
     log10absdetE = logabsdet(I - matrixM)[1] / log(10.0)
 
@@ -197,8 +200,11 @@ function plot_frequency_space_total!(omegaReMin::Float64, omegaReMax::Float64, n
         LinearResponse.tabM!(omega0,matrixH_list[k],tabaHcoef,tabωminωmax,FHT_list[k],params)
 
         # Construct the full matrix M
+        # The matrix H is the stellar matrix for a self-consistent system of mass M 
+        # Hence the prefactor f_star * f_disk in front 
+        # See paper (to do)
         matrixM = [ (matrixP[index, :, :] + matrixL[index, :, :])    matrixL[index, :, :] ; 
-                                matrixH_list[k]                       matrixH_list[k] ]
+                     f_star*f_disk*matrixH_list[k]                   f_star*f_disk*matrixH_list[k] ]
 
         # Compute the dispersion relation det(I-M)
         logabsdetE, exp_ang = logabsdet(I - matrixM)
@@ -215,7 +221,7 @@ function plot_frequency_space_total!(omegaReMin::Float64, omegaReMax::Float64, n
                 legend=true)
 
     mkpath("data/figures/")
-    savefig(plt, "data/figures/logabs_detE_eps_total_eps_$(eps).pdf")
+    savefig(plt, "data/figures/logabs_detE_eps_total.pdf")
 
     display(plt)
     readline()
@@ -228,7 +234,7 @@ function plot_frequency_space_total!(omegaReMin::Float64, omegaReMax::Float64, n
                 legend=false)
             
     mkpath("data/figures/")
-    savefig(plt, "data/figures/angle_detE_eps_total_eps_$(eps).pdf")
+    savefig(plt, "data/figures/angle_detE_eps_total.pdf")
 
     display(plt)
     readline()
