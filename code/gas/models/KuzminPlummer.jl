@@ -52,140 +52,80 @@ end
 function _psi0_KP(R::Float64, params::ParametersGas)
 
     G = params.G
-    ad = params.ad
-    ab = params.ab
-    ah = params.ah
-    Md = params.Md
-    Mb = params.Mb
-    Mh = params.Mh
 
-    psid = _psi_gen_KP(R, G, Md, ad)
-    psib = _psi_gen_KP(R, G, Mb, ab)
-    psih = _psi_gen_KP(R, G, Mh, ah)
+    psig = _psi_gen_KP(R, G, M_g, ac)
+    psis = _psi_gen_KP(R, G, M_s, ac)
+    psih = _psi_gen_KP(R, G, M_h, ac)
 
-    return psid + psib + psih 
+    return psig + psis + psih 
 
 end
 
 function _d_psi0_dR_KP(R::Float64, params::ParametersGas)
 
     G = params.G
-    ad = params.ad
-    ab = params.ab
-    ah = params.ah
-    Md = params.Md
-    Mb = params.Mb
-    Mh = params.Mh
 
-    dpsid = _d_psi_dR_gen_KP(R, G, Md, ad)
-    dpsib = _d_psi_dR_gen_KP(R, G, Mb, ab)
-    dpsih = _d_psi_dR_gen_KP(R, G, Mh, ah)
+    dpsig = _d_psi_dR_gen_KP(R, G, M_g, ac)
+    dpsis = _d_psi_dR_gen_KP(R, G, M_s, ac)
+    dpsih = _d_psi_dR_gen_KP(R, G, M_h, ac)
 
-    return dpsid + dpsib + dpsih 
+    return dpsig + dpsis + dpsih 
 
 end
 
 function _d2_psi0_dR2_KP(R::Float64, params::ParametersGas)
 
     G = params.G
-    ad = params.ad
-    ab = params.ab
-    ah = params.ah
-    Md = params.Md
-    Mb = params.Mb
-    Mh = params.Mh
 
-    d2psid = _d2_psi_dR2_gen_KP(R, G, Md, ad)
-    d2psib = _d2_psi_dR2_gen_KP(R, G, Mb, ab)
-    d2psih = _d2_psi_dR2_gen_KP(R, G, Mh, ah)
+    d2psig = _d2_psi_dR2_gen_KP(R, G, M_g, ac)
+    d2psis = _d2_psi_dR2_gen_KP(R, G, M_s, ac)
+    d2psih = _d2_psi_dR2_gen_KP(R, G, M_h, ac)
 
-    return d2psid + d2psib + d2psih 
+    return d2psig + d2psis + d2psih 
 
 end
 
 function _d3_psi0_dR3_KP(R::Float64, params::ParametersGas)
 
     G = params.G
-    ad = params.ad
-    ab = params.ab
-    ah = params.ah
-    Md = params.Md
-    Mb = params.Mb
-    Mh = params.Mh
 
-    d3psid = _d3_psi_dR3_gen_KP(R, G, Md, ad)
-    d3psib = _d3_psi_dR3_gen_KP(R, G, Mb, ab)
-    d3psih = _d3_psi_dR3_gen_KP(R, G, Mh, ah)
+    d3psig = _d3_psi_dR3_gen_KP(R, G, M_g, ac)
+    d3psis = _d3_psi_dR3_gen_KP(R, G, M_s, ac)
+    d3psih = _d3_psi_dR3_gen_KP(R, G, M_h, ac)
 
-    return d3psid + d3psib + d3psih 
+    return d3psig + d3psis + d3psih 
 
 end
 
 
 function _Sigma0_KP(R::Float64, params::ParametersGas)
 
-    ad = params.ad
-    ab = params.ab
-    ah = params.ah
-    Md = params.Md
-    Mb = params.Mb
-    Mh = params.Mh
+    Sigmag = _Sigma_gen_KP(R, M_g, ac)
 
-    Sigmad = _Sigma_gen_KP(R, Md, ad)
-    Sigmab = _Sigma_gen_KP(R, Mb, ab)
-    Sigmah = _Sigma_gen_KP(R, Mh, ah)
-
-    return Sigmad + Sigmab + Sigmah 
+    return Sigmag
 
 end
 
 function _d_Sigma0_dR_KP(R::Float64, params::ParametersGas)
 
-    ad = params.ad
-    ab = params.ab
-    ah = params.ah
-    Md = params.Md
-    Mb = params.Mb
-    Mh = params.Mh
+    dSigmag = _d_Sigma_dR_gen_KP(R, M_g, ac)
 
-    dSigmad = _d_Sigma_dR_gen_KP(R, Md, ad)
-    dSigmab = _d_Sigma_dR_gen_KP(R, Mb, ab)
-    dSigmah = _d_Sigma_dR_gen_KP(R, Mh, ah)
-
-    return dSigmad + dSigmab + dSigmah 
+    return dSigmag
 
 end
 
 function _d2_Sigma0_dR2_KP(R::Float64, params::ParametersGas)
 
-    ad = params.ad
-    ab = params.ab
-    ah = params.ah
-    Md = params.Md
-    Mb = params.Mb
-    Mh = params.Mh
+    d2Sigmag = _d2_Sigma_dR2_gen_KP(R, M_g, ac)
 
-    d2Sigmad = _d2_Sigma_dR2_gen_KP(R, Md, ad)
-    d2Sigmab = _d2_Sigma_dR2_gen_KP(R, Mb, ab)
-    d2Sigmah = _d2_Sigma_dR2_gen_KP(R, Mh, ah)
-
-    return d2Sigmad + d2Sigmab + d2Sigmah 
+    return d2Sigmag
 
 end
 
 function _d3_Sigma0_dR_KP(R::Float64, params::ParametersGas)
 
-    ad = params.ad
-    ab = params.ab
-    ah = params.ah
-    Md = params.Md
-    Mb = params.Mb
-    Mh = params.Mh
+    d3Sigmag = _d3_Sigma_dR3_gen_KP(R, M_g, ac)
 
-    d3Sigmad = _d3_Sigma_dR3_gen_KP(R, Md, ad)
-    d3Sigmab = _d3_Sigma_dR3_gen_KP(R, Mb, ab)
-    d3Sigmah = _d3_Sigma_dR3_gen_KP(R, Mh, ah)
-
-    return d3Sigmad + d3Sigmab + d3Sigmah 
+    return d3Sigmag
 
 end

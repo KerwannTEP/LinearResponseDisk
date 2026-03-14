@@ -123,7 +123,7 @@ function plot_shape_modes_gas!(Lmax::Float64, nbx::Int64, nby::Int64,
                         title=L"\delta \Sigma_{m=2}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
 
         mkpath("data/figures/")
-        savefig(plt, "data/figures/shape_mode_$(k)_kuzmin_eps_$(eps).pdf")
+        savefig(plt, "data/figures/shape_mode_$(k)_gas.pdf")
 
         display(plt)
         readline()

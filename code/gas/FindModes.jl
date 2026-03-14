@@ -150,7 +150,7 @@ function plot_frequency_space_gas!(omegaReMin::Float64, omegaReMax::Float64, nbR
                 legend=true)
 
     mkpath("data/figures/")
-    savefig(plt, "data/figures/logabs_detE_eps_kuzmin_eps_$(eps).pdf")
+    savefig(plt, "data/figures/logabs_detE_eps_gas.pdf")
 
     display(plt)
     readline()
@@ -162,7 +162,7 @@ function plot_frequency_space_gas!(omegaReMin::Float64, omegaReMax::Float64, nbR
                 legend=false)
             
     mkpath("data/figures/")
-    savefig(plt, "data/figures/angle_detE_eps_kuzmin_eps_$(eps).pdf")
+    savefig(plt, "data/figures/angle_detE_eps_gas.pdf")
 
     display(plt)
     readline()
