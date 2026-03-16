@@ -7,7 +7,7 @@ function stellar_model_setup_even()
     # Clutton-Brock (1972) basis
     ##############################
 
-    basis = AstroBasis.CB72Basis(lmax=m,nradial=nbasis,G=G,rb=bc) 
+    basis = AstroBasis.CB72Basis(lmax=m,nradial=nbasis,G=G,rb=ac) 
 
     ##############################
     # Model Potential
@@ -17,7 +17,7 @@ function stellar_model_setup_even()
     # model = OrbitalElements.NumericalToomre(G=G, M=M, bc=bc)
     
     modelname = "ToomreAnalytic_even"
-    model = OrbitalElements.SemiAnalyticToomre(G=G, M=M, bc=bc)
+    model = OrbitalElements.SemiAnalyticToomre(G=G, M=Mtot, bc=ac)
 
     ##############################
     # Outputs directories
@@ -87,7 +87,7 @@ function stellar_model_setup_odd()
     # Clutton-Brock (1972) basis
     ##############################
 
-    basis = AstroBasis.CB72Basis(lmax=m,nradial=nbasis,G=G,rb=bc) 
+    basis = AstroBasis.CB72Basis(lmax=m,nradial=nbasis,G=G,rb=ac) 
 
     ##############################
     # Model Potential
@@ -97,7 +97,7 @@ function stellar_model_setup_odd()
     # model = OrbitalElements.NumericalToomre(G=G, M=M, bc=bc)
     
     modelname = "ToomreAnalytic_odd"
-    model = OrbitalElements.SemiAnalyticToomre(G=G, M=M, bc=bc)
+    model = OrbitalElements.SemiAnalyticToomre(G=G, M=Mtot, bc=ac)
 
     ##############################
     # Outputs directories

@@ -17,6 +17,18 @@ tabargs = ArgParseSettings()
     help = "Gravitational constant. Default: 1.0"
     arg_type = Float64
     default = 1.0
+    "--M"
+    help = "Total mass of the system. Default: 1.0"
+    arg_type = Float64
+    default = 1.0
+    # "--M_disk"
+    # help = "Total mass of the disk. Default: 1.0"
+    # arg_type = Float64
+    # default = 1.0
+    "--a"
+    help = "Characteristic length of the system. Default: 1.0"
+    arg_type = Float64
+    default = 1.0
     "--m"
     help = "Azimuthal number. Should be >=0. Default: 2"
     arg_type = Int64
@@ -27,30 +39,14 @@ tabargs = ArgParseSettings()
     default = 5
 
 
-    "--ad"
-    help = "Characteristic length of the disk component of the gas. Default: 1.0"
-    arg_type = Float64
-    default = 1.0
-    "--ab"
-    help = "Characteristic length of the bulge component of the gas. Default: 0.1"
-    arg_type = Float64
-    default = 0.1
-    "--ah"
-    help = "Characteristic length of the halo component of the gas. Default: 2.0"
-    arg_type = Float64
-    default = 2.0
-    "--Md"
-    help = "Total mass of the disk component of the gas. Default: 1.0"
-    arg_type = Float64
-    default = 1.0
-    "--Mb"
-    help = "Total mass of the bulge component of the gas. Default: 0.0"
+    "--f_star"
+    help = "Mass fraction of the stars in the disk. Default: 0.0"
     arg_type = Float64
     default = 0.0
-    "--Mh"
-    help = "Total mass of the halo component of the gas. Default: 0.0"
+    "--f_disk"
+    help = "Mass fraction of the disk in the total system. Default: 1.0"
     arg_type = Float64
-    default = 0.0
+    default = 1.0
     "--eps"
     help = "Strength of the pressure component of the gas disk. For a gas disk-only model, this equals the absolute value of the ratio of the internal energy over the total energy. Default: 0.1"
     arg_type = Float64
@@ -65,14 +61,6 @@ tabargs = ArgParseSettings()
     default = 100
 
 
-    "--bc"
-    help = "Characteristic length of the stellar disk. Default: 1.0"
-    arg_type = Float64
-    default = 1.0
-    "--M"
-    help = "Total mass of the stellar disk. Default: 1.0"
-    arg_type = Float64
-    default = 1.0
     "--mM"
     help = "Anisotropy of the stellar thin disk (Miyamoto 1971). Isotropic: 0, Fully circular: +Inf. Default: 0"
     arg_type = Int64
@@ -124,41 +112,53 @@ parsed_args = parse_args(tabargs)
 const HAS_GAS = parsed_args["gas"]
 const HAS_STARS = parsed_args["stars"]
 const G = parsed_args["G"]
+const Mtot = parsed_args["M"]
+# const M_d = parsed_args["M_disk"]
+const ac = parsed_args["a"]
 const m = parsed_args["m"]
 const nmax = parsed_args["nmax"]
 const nbasis = nmax + 1
 
 @assert (G > 0.0) "ERROR : G <= 0.0"
+@assert (Mtot > 0.0) "ERROR : M <= 0.0"
+# @assert (M_d > 0.0) "ERROR : M_disk <= 0.0"
+@assert (ac > 0.0) "ERROR : a <= 0.0"
 @assert (m >= 0) "ERROR : m < 0"
 @assert (nmax >= 0) "ERROR : nmax < 0"
 @assert (HAS_GAS || HAS_STARS) "ERROR : No gas and no stars"
 
 
 # Parameters of the gas model
-const ad = parsed_args["ad"]
-const ab = parsed_args["ab"]
-const ah = parsed_args["ah"]
-const Md = parsed_args["Md"]
-const Mb = parsed_args["Mb"]
-const Mh = parsed_args["Mh"]
+
+const f_star = (!HAS_GAS ? 1.0 : (!HAS_STARS ? 0.0 : parsed_args["f_star"]))
+const f_disk = parsed_args["f_disk"]
+
+const M_d = Mtot * f_disk
+const M_s = M_d * f_star
+const M_g = M_d * (1.0 - f_star)
+const M_h = Mtot * (1.0 - f_disk)
+
+# const M_s = M_d * f_star
+# const M_g = M_d * (1.0 - f_star)
+# const Mtot = M_d / f_disk
+# const M_h = Mtot - M_d
+
 const eps = parsed_args["eps"]
 const exp_polytrope = parsed_args["Gamma"]
-const pref_polytrope = (G * Md) / (3 * exp_polytrope * ad) * eps / (Md/(2*pi* ad^2))^(exp_polytrope-1)
+const pref_polytrope = (3 - 2*(1-f_star)*f_disk) * (G * Mtot) / (3 * exp_polytrope * ac) * eps / (M_g/(2*pi* ac^2))^(exp_polytrope-1)
 const nbxi = parsed_args["nbxi"]
 
-@assert (ad > 0.0) "ERROR : ad <= 0.0"
-@assert (ab > 0.0) "ERROR : ab <= 0.0"
-@assert (ah > 0.0) "ERROR : ah <= 0.0"
-@assert (Md >= 0.0) "ERROR : Md < 0.0"
-@assert (Mb >= 0.0) "ERROR : Mb < 0.0"
-@assert (Mh >= 0.0) "ERROR : Mh < 0.0"
+
+@assert (f_star >= 0.0) "ERROR : f_star < 0.0"
+@assert (f_star <= 1.0) "ERROR : f_star > 1.0"
+# @assert (f_disk >= 0.0) "ERROR : f_disk < 0.0"
+@assert (f_disk > 0.0) "ERROR : f_disk <= 0.0"
+@assert (f_disk <= 1.0) "ERROR : f_disk > 1.0"
 @assert (eps >= 0.0) "ERROR : eps < 0.0"
 @assert (nbxi > 0) "ERROR : nxi <= 0"
 
 
 # Parameters of the stellar model
-const bc = parsed_args["bc"]
-const M = parsed_args["M"]
 const mM = parsed_args["mM"]
 const alphaM = parsed_args["alphaM"]
 const n1max = parsed_args["n1max"]
@@ -171,9 +171,7 @@ const VERBOSE = parsed_args["VERBOSE"]
 const OVERWRITE = parsed_args["OVERWRITE"]
 const ADAPTIVEKW = parsed_args["ADAPTIVEKW"]
 
-@assert (bc > 0.0) "ERROR : bc <= 0.0"
-@assert (M >= 0.0) "ERROR : M < 0.0"
-@assert (m >= 0) "ERROR : mM < 0"
+@assert (mM >= 0) "ERROR : mM < 0"
 @assert (n1max >= 0) "ERROR : n1max < 0"
 @assert (Ku > 0) "ERROR : Ku <= 0"
 @assert (Kv > 0) "ERROR : Kv <= 0"

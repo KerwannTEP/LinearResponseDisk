@@ -20,8 +20,7 @@ function generate_modes!()
         println("Creating the gas model ...")
         println("gamma = ", pref_polytrope)
 
-        params_model = ParametersGas(G, pref_polytrope, exp_polytrope,
-                                    ad, ab, ah, Md, Mb, Mh)
+        params_model = ParametersGas(G, pref_polytrope, exp_polytrope)
         model_gas = ModelGas(_Sigma0_KP, _psi0_KP, 
                         _d_Sigma0_dR_KP, _d_psi0_dR_KP,
                         _d2_Sigma0_dR2_KP, _d2_psi0_dR2_KP,
@@ -35,7 +34,7 @@ function generate_modes!()
         println("--------------------------------")
         println("Constructing the basis ...")
 
-        params_basis = ParametersBasis(G, ad)
+        params_basis = ParametersBasis(G, ac)
         tables_basis = TableBasis(params_basis, m, nmax, nbxi,
                                     zeros(Float64, nbxi),
                                     zeros(Float64, nbxi),
@@ -89,10 +88,15 @@ function generate_modes!()
         nbRe = 200
         nbIm = 200
 
-        omegaReMin = 0.0
-        omegaReMax = 1.0
-        omegaImMin = 0.0001
-        omegaImMax = 0.1
+        # omegaReMin = 0.001
+        # omegaReMax = 1.0
+        # omegaImMin = 0.001
+        # omegaImMax = 0.1
+
+        omegaReMin = 0.01
+    omegaReMax = 2.0
+    omegaImMin = 0.01
+    omegaImMax = 2.0
 
         plot_frequency_space_total!(omegaReMin, omegaReMax, nbRe, omegaImMin, omegaImMax, nbIm,
                                 model_gas, tables_basis, matrix_arrays, FHT_even, tabaHcoef_even,
@@ -103,10 +107,10 @@ function generate_modes!()
         println("Searching for unstable modes ...")
         println("--------------------------------")
 
-        omegaReMin = 0.0
-        omegaReMax = 1.0
-        omegaImMin = 0.0001
-        omegaImMax = 0.1
+        # omegaReMin = 0.001
+        # omegaReMax = 1.0
+        # omegaImMin = 0.001
+        # omegaImMax = 0.1
 
         nbRe = 10
         nbIm = 10
@@ -186,8 +190,7 @@ function compute_dominant_modes!()
         println("Creating the gas model ...")
         println("gamma = ", pref_polytrope)
 
-        params_model = ParametersGas(G, pref_polytrope, exp_polytrope,
-                                    ad, ab, ah, Md, Mb, Mh)
+        params_model = ParametersGas(G, pref_polytrope, exp_polytrope)
         model_gas = ModelGas(_Sigma0_KP, _psi0_KP, 
                         _d_Sigma0_dR_KP, _d_psi0_dR_KP,
                         _d2_Sigma0_dR2_KP, _d2_psi0_dR2_KP,
@@ -201,7 +204,7 @@ function compute_dominant_modes!()
         println("--------------------------------")
         println("Constructing the basis ...")
 
-        params_basis = ParametersBasis(G, ad)
+        params_basis = ParametersBasis(G, ac)
         tables_basis = TableBasis(params_basis, m, nmax, nbxi,
                                     zeros(Float64, nbxi),
                                     zeros(Float64, nbxi),
@@ -252,16 +255,27 @@ function compute_dominant_modes!()
         println("Searching for unstable modes ...")
         println("--------------------------------")
 
-        omegaReMin = 0.0
-        omegaReMax = 1.0
-        omegaImMin = 0.0001
-        omegaImMax = 0.1
+        # omegaReMin = 0.0001
+        # omegaReMax = 1.0
+        # omegaImMin = 0.0001
+        # omegaImMax = 0.1
 
+                omegaReMin = 0.01
+    omegaReMax = 2.0
+    omegaImMin = 0.01
+    omegaImMax = 2.0
+    
         nbRe = 10
         nbIm = 10
         separation = 0.01
 
-        omega_dominant = find_dominant_modes_total(omegaReMin, omegaReMax, nbRe,
+        # omega_dominant = find_dominant_modes_total(omegaReMin, omegaReMax, nbRe,
+        #                         omegaImMin, omegaImMax, nbIm,
+        #                         model_gas, tables_basis, matrix_arrays, 
+        #                         FHT_even, tabaHcoef_even, tabωminωmax_even, params_even,
+        #                         separation)
+
+        omega_dominant = find_dominant_modes_total_opti(omegaReMin, omegaReMax, nbRe,
                                 omegaImMin, omegaImMax, nbIm,
                                 model_gas, tables_basis, matrix_arrays, 
                                 FHT_even, tabaHcoef_even, tabωminωmax_even, params_even,

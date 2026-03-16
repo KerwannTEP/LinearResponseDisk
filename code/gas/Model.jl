@@ -9,13 +9,6 @@ struct ParametersGas
     # P = gamma * Sigma^Gamma
     # Isothermal case : Gamma=1 and gamma=c^2 where c is the sound speed
 
-    ad::Float64
-    ab::Float64
-    ah::Float64
-    Md::Float64
-    Mb::Float64
-    Mh::Float64
-
 end
 
 mutable struct ModelGas{T1<:Function, T2<:Function, T3<:Function, T4<:Function, T5<:Function, T6<:Function, T7<:Function, T8<:Function}

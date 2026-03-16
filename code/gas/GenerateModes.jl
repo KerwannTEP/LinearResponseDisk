@@ -4,8 +4,11 @@ function generate_modes_gas!()
     println("Creating gas model ...")
     println("gamma = ", pref_polytrope)
 
-    params_model = ParametersGas(G, pref_polytrope, exp_polytrope,
-                                 ad, ab, ah, Md, Mb, Mh)
+    println("M_g = $(M_g)")
+    println("M_s = $(M_s)")
+    println("M_h = $(M_h)")
+
+    params_model = ParametersGas(G, pref_polytrope, exp_polytrope)
     model = ModelGas(_Sigma0_KP, _psi0_KP, 
                      _d_Sigma0_dR_KP, _d_psi0_dR_KP,
                      _d2_Sigma0_dR2_KP, _d2_psi0_dR2_KP,
@@ -19,7 +22,7 @@ function generate_modes_gas!()
     println("--------------------------------")
     println("Constructing the basis ...")
 
-    params_basis = ParametersBasis(G, ad)
+    params_basis = ParametersBasis(G, ac)
     tables_basis = TableBasis(params_basis, m, nmax, nbxi,
                                 zeros(Float64, nbxi),
                                 zeros(Float64, nbxi),
@@ -38,10 +41,15 @@ function generate_modes_gas!()
     println("Sampling the frequency space ...")
     println("--------------------------------")
 
-    omegaReMin = 0.0
+    omegaReMin = 0.01
     omegaReMax = 2.0
     omegaImMin = 0.01
     omegaImMax = 2.0
+
+    # omegaReMin = 0.0
+    # omegaReMax = 1.0
+    # omegaImMin = 0.0001
+    # omegaImMax = 0.1
 
     nbRe = 200
     nbIm = 200
@@ -54,7 +62,7 @@ function generate_modes_gas!()
     println("Searching for unstable modes ...")
     println("--------------------------------")
 
-    omegaReMin = 0.0
+    omegaReMin = 0.01
     omegaReMax = 2.0
     omegaImMin = 0.01
     omegaImMax = 2.0
@@ -85,7 +93,7 @@ function generate_modes_gas!()
                 legend=false)
 
     mkpath("data/figures/")
-    savefig(plt, "data/figures/modes_kuzmin_eps_$(eps).pdf")
+    savefig(plt, "data/figures/modes_gas.pdf")
 
     display(plt)
     readline()
@@ -120,8 +128,7 @@ function compute_dominant_modes_gas!()
     println("Creating gas model ...")
     println("gamma = ", pref_polytrope)
 
-    params_model = ParametersGas(G, pref_polytrope, exp_polytrope,
-                                 ad, ab, ah, Md, Mb, Mh)
+    params_model = ParametersGas(G, pref_polytrope, exp_polytrope)
     model = ModelGas(_Sigma0_KP, _psi0_KP, 
                      _d_Sigma0_dR_KP, _d_psi0_dR_KP,
                      _d2_Sigma0_dR2_KP, _d2_psi0_dR2_KP,
@@ -135,7 +142,7 @@ function compute_dominant_modes_gas!()
     println("--------------------------------")
     println("Constructing the basis ...")
 
-    params_basis = ParametersBasis(G, ad)
+    params_basis = ParametersBasis(G, ac)
     tables_basis = TableBasis(params_basis, m, nmax, nbxi,
                                 zeros(Float64, nbxi),
                                 zeros(Float64, nbxi),
@@ -154,7 +161,7 @@ function compute_dominant_modes_gas!()
     println("Searching for unstable modes ...")
     println("--------------------------------")
 
-    omegaReMin = 0.0
+    omegaReMin = 0.01
     omegaReMax = 2.0
     omegaImMin = 0.01
     omegaImMax = 2.0
@@ -163,9 +170,13 @@ function compute_dominant_modes_gas!()
     nbIm = 10
     separation = 0.01
 
-    omega_dominant = find_dominant_modes_gas(omegaReMin, omegaReMax, nbRe,
+    # omega_dominant = find_dominant_modes_gas(omegaReMin, omegaReMax, nbRe,
+    #                         omegaImMin, omegaImMax, nbIm,
+    #                         model, tables_basis, matrix_arrays, separation) 
+                            
+    omega_dominant = find_dominant_modes_gas_opti(omegaReMin, omegaReMax, nbRe,
                             omegaImMin, omegaImMax, nbIm,
-                            model, tables_basis, matrix_arrays, separation)  
+                            model, tables_basis, matrix_arrays, separation) 
 
     println("--------------------------------")
     println("Saving data ...")
