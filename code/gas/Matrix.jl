@@ -315,3 +315,313 @@ function fill_matrix_P_L!(matrixP::Array{ComplexF64, 2}, matrixL::Array{ComplexF
     return nothing
 
 end
+
+
+
+########################################################################################################################
+# Use tabulated functions
+# For a single omega
+# Optimize
+########################################################################################################################
+
+
+using LinearAlgebra
+
+function fill_matrix_P_L_opti!(
+    matrixP::Matrix{ComplexF64},
+    matrixL::Matrix{ComplexF64},
+    omega::ComplexF64,
+    model::ModelGas,
+    tables_basis::TableBasis,
+    matrix_arrays::MatrixArrays
+)
+
+    params_basis = tables_basis.params
+    b = params_basis.b
+
+    nbs    = nbxi
+
+
+    tab_xi = tables_basis.tab_xi
+    tab_R  = tables_basis.tab_R
+
+    U      = tables_basis.tab_Unm
+    dU     = tables_basis.tab_d_Unm_dR
+    d2U    = tables_basis.tab_d2_Unm_dR2
+
+    D      = tables_basis.tab_Dnm
+    dD     = tables_basis.tab_d_Dnm_dR
+    d2D    = tables_basis.tab_d2_Dnm_dR2
+
+    params_model = model.params
+    pref_p = params_model.pref_polytrope
+    exp_p  = params_model.exp_polytrope
+
+    tab_Sigma0          = matrix_arrays.tab_Sigma0
+    tab_dSigma0dR       = matrix_arrays.tab_d_Sigma0_dR
+    tab_d2Sigma0dR2     = matrix_arrays.tab_d2_Sigma0_dR2
+    tab_Omega0          = matrix_arrays.tab_Omega0
+    tab_dOmega0dR       = matrix_arrays.tab_d_Omega0_dR
+    tab_kappa0Sq        = matrix_arrays.tab_kappa0Sq
+    tab_dkappa0SqdR     = matrix_arrays.tab_d_kappa0Sq_dR
+
+    tab_Sigma_exp_m_2 = matrix_arrays.tab_Sigma0_exp_m_2
+    tab_Sigma_exp_m_3 = matrix_arrays.tab_Sigma0_exp_m_3
+    tab_Sigma_exp_m_4 = matrix_arrays.tab_Sigma0_exp_m_4
+
+    dxi = 2.0/nbs
+
+    # operator result matrices
+    LU = Matrix{ComplexF64}(undef, nbasis, nbs)
+    LD = Matrix{ComplexF64}(undef, nbasis, nbs)
+
+    for i in 1:nbs
+
+        xi = tab_xi[i]
+        R  = tab_R[i]
+
+        Sigma0      = tab_Sigma0[i]
+        dSigma0dR   = tab_dSigma0dR[i]
+        d2Sigma0dR2 = tab_d2Sigma0dR2[i]
+
+        Omega0      = tab_Omega0[i]
+        dOmega0dR   = tab_dOmega0dR[i]
+
+        kappa0Sq    = tab_kappa0Sq[i]
+        dkappa0SqdR = tab_dkappa0SqdR[i]
+
+        Sigma_exp_m_2 = tab_Sigma_exp_m_2[i]
+        Sigma_exp_m_3 = tab_Sigma_exp_m_3[i]
+        Sigma_exp_m_4 = tab_Sigma_exp_m_4[i]
+
+        mOmega0 = m * Omega0
+
+        tomega = omega - mOmega0
+        Delta  = tomega*tomega - kappa0Sq
+
+        dDeltadR = 2.0*tomega*(-m*dOmega0dR) - dkappa0SqdR
+
+        pref2 = -Sigma0 / Delta
+
+        pref1 = (-1.0/R) *
+                ((Sigma0 + R*dSigma0dR)*Delta -
+                (R*Sigma0)*dDeltadR) / (Delta^2)
+
+        pref0 = (m^2)*Sigma0/(R^2*Delta) +
+                (2.0*m)/(R*tomega) *
+                ((dSigma0dR*Omega0 + Sigma0*dOmega0dR)*Delta -
+                (Sigma0*Omega0)*dDeltadR)/(Delta^2)
+
+        weight = (-2*pi*b^2) * dxi/(1.0-xi)^2
+
+        for p in 1:nbasis
+
+            Up   = U[p,i]
+            dUp  = dU[p,i]
+            d2Up = d2U[p,i]
+
+            Dp   = D[p,i]
+            dDp  = dD[p,i]
+            d2Dp = d2D[p,i]
+
+            # ----- L acting on U -----
+
+            LUp = pref2*d2Up + pref1*dUp + pref0*Up
+
+            LU[p,i] = weight * LUp
+
+            # ----- L acting on D (with polytrope factor) -----
+
+            fR = pref_p*exp_p * Sigma_exp_m_2 * Dp
+
+            dfdR = pref_p*exp_p *
+                   ((exp_p-2.0)*Sigma_exp_m_3*dSigma0dR*Dp +
+                    Sigma_exp_m_2*dDp)
+
+            d2fdR2 = pref_p*exp_p *
+                    (((exp_p-2)*(exp_p-3)*Sigma_exp_m_4*dSigma0dR^2 +
+                    (exp_p-2)*Sigma_exp_m_3*d2Sigma0dR2)*Dp +
+                    2*(exp_p-2)*Sigma_exp_m_3*dSigma0dR*dDp +
+                    Sigma_exp_m_2*d2Dp)
+
+            LDp = pref2*d2fdR2 + pref1*dfdR + pref0*fR
+
+            LD[p,i] = weight * LDp
+
+        end
+    end
+
+    # BLAS matrix multiplications
+    mul!(matrixP, LD, transpose(U))
+    mul!(matrixL, LU, transpose(U))
+
+    return nothing
+end
+
+
+########################################################################################################################
+# Use tabulated functions
+# For a single omega
+# Optimize2
+########################################################################################################################
+
+struct PLPrecomp
+    weights::Vector{Float64}
+    mOmega0::Vector{Float64}
+end
+
+function PLPrecomp(tables_basis::TableBasis, matrix_arrays::MatrixArrays)
+
+    params_basis = tables_basis.params
+    b = params_basis.b
+
+    nbs = nbxi
+
+    tab_xi = tables_basis.tab_xi
+    tab_Omega0 = matrix_arrays.tab_Omega0
+
+    dxi = 2.0 / nbs
+
+    weights = similar(tab_xi)
+
+    @inbounds for i in 1:nbs
+        weights[i] = (-2π*b^2) * dxi / (1.0 - tab_xi[i])^2
+    end
+
+    mOmega0 = m .* tab_Omega0
+
+    return PLPrecomp(weights, mOmega0)
+
+end
+
+struct PLWorkspace
+    LU::Matrix{ComplexF64}
+    LD::Matrix{ComplexF64}
+end
+
+function PLWorkspace(nbasis::Int, nbs::Int)
+    LU = Matrix{ComplexF64}(undef, nbasis, nbs)
+    LD = Matrix{ComplexF64}(undef, nbasis, nbs)
+    return PLWorkspace(LU, LD)
+end
+
+
+using LinearAlgebra
+
+function fill_matrix_P_L_opti_2!(
+    matrixP::Matrix{ComplexF64},
+    matrixL::Matrix{ComplexF64},
+    ω::ComplexF64,
+    model::ModelGas,
+    tables_basis::TableBasis,
+    matrix_arrays::MatrixArrays,
+    pre::PLPrecomp,
+    work::PLWorkspace
+)
+
+    nbs    = nbxi
+
+    tab_R = tables_basis.tab_R
+
+    U   = tables_basis.tab_Unm
+    dU  = tables_basis.tab_d_Unm_dR
+    d2U = tables_basis.tab_d2_Unm_dR2
+
+    D   = tables_basis.tab_Dnm
+    dD  = tables_basis.tab_d_Dnm_dR
+    d2D = tables_basis.tab_d2_Dnm_dR2
+
+    tab_Sigma0      = matrix_arrays.tab_Sigma0
+    tab_dSigma0dR   = matrix_arrays.tab_d_Sigma0_dR
+    tab_d2Sigma0dR2 = matrix_arrays.tab_d2_Sigma0_dR2
+
+    tab_Omega0      = matrix_arrays.tab_Omega0
+    tab_dOmega0dR   = matrix_arrays.tab_d_Omega0_dR
+
+    tab_kappa0Sq    = matrix_arrays.tab_kappa0Sq
+    tab_dkappa0SqdR = matrix_arrays.tab_d_kappa0Sq_dR
+
+    tab_Sigma_exp_m_2 = matrix_arrays.tab_Sigma0_exp_m_2
+    tab_Sigma_exp_m_3 = matrix_arrays.tab_Sigma0_exp_m_3
+    tab_Sigma_exp_m_4 = matrix_arrays.tab_Sigma0_exp_m_4
+
+    params_model = model.params
+    pref_p = params_model.pref_polytrope
+    exp_p  = params_model.exp_polytrope
+
+    weights = pre.weights
+    mOmega0 = pre.mOmega0
+
+    LU = work.LU
+    LD = work.LD
+
+    @inbounds for i in 1:nbs
+
+        R = tab_R[i]
+
+        Sigma0      = tab_Sigma0[i]
+        dSigma0dR   = tab_dSigma0dR[i]
+        d2Sigma0dR2 = tab_d2Sigma0dR2[i]
+
+        Omega0      = tab_Omega0[i]
+        dOmega0dR   = tab_dOmega0dR[i]
+
+        kappa0Sq    = tab_kappa0Sq[i]
+        dkappa0SqdR = tab_dkappa0SqdR[i]
+
+        Sigma_exp_m_2 = tab_Sigma_exp_m_2[i]
+        Sigma_exp_m_3 = tab_Sigma_exp_m_3[i]
+        Sigma_exp_m_4 = tab_Sigma_exp_m_4[i]
+
+        δ = ω - mOmega0[i]
+
+        Δ = δ*δ - kappa0Sq
+
+        dΔdR = 2.0*δ*(-m*dOmega0dR) - dkappa0SqdR
+
+        pref2 = -Sigma0 / Δ
+
+        pref1 = (-1.0/R) *
+                ((Sigma0 + R*dSigma0dR)*Δ -
+                 (R*Sigma0)*dΔdR) / (Δ^2)
+
+        pref0 = (m^2)*Sigma0/(R^2*Δ) +
+                (2m)/(R*δ) *
+                ((dSigma0dR*Omega0 + Sigma0*dOmega0dR)*Δ -
+                 (Sigma0*Omega0)*dΔdR)/(Δ^2)
+
+        weight = weights[i]
+
+        for p in 1:nbasis
+
+            Up   = U[p,i]
+            dUp  = dU[p,i]
+            d2Up = d2U[p,i]
+
+            Dp   = D[p,i]
+            dDp  = dD[p,i]
+            d2Dp = d2D[p,i]
+
+            LU[p,i] = weight*(pref2*d2Up + pref1*dUp + pref0*Up)
+
+            fR = pref_p*exp_p * Sigma_exp_m_2 * Dp
+
+            dfdR = pref_p*exp_p *
+                   ((exp_p-2)*Sigma_exp_m_3*dSigma0dR*Dp +
+                    Sigma_exp_m_2*dDp)
+
+            d2fdR2 = pref_p*exp_p *
+                     (((exp_p-2)*(exp_p-3)*Sigma_exp_m_4*dSigma0dR^2 +
+                       (exp_p-2)*Sigma_exp_m_3*d2Sigma0dR2)*Dp +
+                       2*(exp_p-2)*Sigma_exp_m_3*dSigma0dR*dDp +
+                       Sigma_exp_m_2*d2Dp)
+
+            LD[p,i] = weight*(pref2*d2fdR2 + pref1*dfdR + pref0*fR)
+
+        end
+    end
+
+    mul!(matrixP, LD, transpose(U))
+    mul!(matrixL, LU, transpose(U))
+
+end

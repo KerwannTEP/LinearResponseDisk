@@ -12,7 +12,7 @@ nmax=25             # Maximal radial number of the basis expansion
 
 # Disk component
 eps=0.1             # Strength of the pressure component in the gas disk (eps=0 : no pressure; eps=1 : no gravity)
-nbxi=100 #800            # Number of nodes for the xi-integration (radial integral)
+nbxi=800            # Number of nodes for the xi-integration (radial integral)
 
 
 # Stellar component
@@ -35,12 +35,11 @@ cd ../code/total/
 # Parameter ranges
 f_star_min=0.0
 f_star_max=0.99999
-f_disk_min=0.5 #0.00001
+f_disk_min=0.5
 f_disk_max=1.0
 
-# Inverser...
-nstar=25 #10
-ndisk=10 #25
+nstar=25
+ndisk=10
 
 for ((j=0; j<ndisk; j++)); do
     f_disk=$(awk "BEGIN {print $f_disk_min + $j*($f_disk_max-$f_disk_min)/($ndisk-1)}")

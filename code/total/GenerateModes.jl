@@ -269,7 +269,13 @@ function compute_dominant_modes!()
         nbIm = 10
         separation = 0.01
 
-        omega_dominant = find_dominant_modes_total(omegaReMin, omegaReMax, nbRe,
+        # omega_dominant = find_dominant_modes_total(omegaReMin, omegaReMax, nbRe,
+        #                         omegaImMin, omegaImMax, nbIm,
+        #                         model_gas, tables_basis, matrix_arrays, 
+        #                         FHT_even, tabaHcoef_even, tabωminωmax_even, params_even,
+        #                         separation)
+
+        omega_dominant = find_dominant_modes_total_opti(omegaReMin, omegaReMax, nbRe,
                                 omegaImMin, omegaImMax, nbIm,
                                 model_gas, tables_basis, matrix_arrays, 
                                 FHT_even, tabaHcoef_even, tabωminωmax_even, params_even,

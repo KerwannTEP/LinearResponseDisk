@@ -170,9 +170,13 @@ function compute_dominant_modes_gas!()
     nbIm = 10
     separation = 0.01
 
-    omega_dominant = find_dominant_modes_gas(omegaReMin, omegaReMax, nbRe,
+    # omega_dominant = find_dominant_modes_gas(omegaReMin, omegaReMax, nbRe,
+    #                         omegaImMin, omegaImMax, nbIm,
+    #                         model, tables_basis, matrix_arrays, separation) 
+                            
+    omega_dominant = find_dominant_modes_gas_opti(omegaReMin, omegaReMax, nbRe,
                             omegaImMin, omegaImMax, nbIm,
-                            model, tables_basis, matrix_arrays, separation)  
+                            model, tables_basis, matrix_arrays, separation) 
 
     println("--------------------------------")
     println("Saving data ...")
