@@ -494,6 +494,7 @@ function PLPrecomp(tables_basis::TableBasis, matrix_arrays::MatrixArrays)
 
 end
 
+
 struct PLWorkspace
     LU::Matrix{ComplexF64}
     LD::Matrix{ComplexF64}
@@ -506,7 +507,6 @@ function PLWorkspace(nbasis::Int, nbs::Int)
 end
 
 
-using LinearAlgebra
 
 function fill_matrix_P_L_opti_2!(
     matrixP::Matrix{ComplexF64},
