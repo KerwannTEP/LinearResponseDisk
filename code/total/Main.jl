@@ -11,6 +11,7 @@ using LinearAlgebra
 using LaTeXStrings
 using ProgressMeter
 using HDF5
+using DelimitedFiles
 
 
 include("Args.jl")
@@ -30,5 +31,5 @@ include("GenerateModes.jl")
 const pos_threadid = get_pos_threadid()
 
 
-generate_modes!()
+# generate_modes!()
 compute_dominant_modes!()

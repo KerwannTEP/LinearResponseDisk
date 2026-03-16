@@ -31,10 +31,15 @@ function generate_modes_stellar!()
     println("Sampling the frequency space ...")
     println("--------------------------------")
     
-    omegaReMin = 0.0
+    omegaReMin = 0.0001
     omegaReMax = 1.0
     omegaImMin = 0.0001
-    omegaImMax = 0.1
+    omegaImMax = 1.0 #0.1 #0.4 #0.1
+
+    #   omegaReMin = 0.01
+    # omegaReMax = 2.0
+    # omegaImMin = 0.01
+    # omegaImMax = 2.0
 
     nbRe = 200
     nbIm = 200
@@ -51,10 +56,10 @@ function generate_modes_stellar!()
     println("Searching for unstable modes ...")
     println("--------------------------------")
 
-    omegaReMin = 0.0
-    omegaReMax = 1.0
-    omegaImMin = 0.0001
-    omegaImMax = 0.1
+    # omegaReMin = 0.0001
+    # omegaReMax = 1.0
+    # omegaImMin = 0.0001
+    # omegaImMax = 1.0 #0.4 #0.1
 
     nbRe = 20
     nbIm = 20
@@ -143,10 +148,15 @@ function compute_dominant_modes_stellar!()
     println("Searching for unstable modes ...")
     println("--------------------------------")
 
-    omegaReMin = 0.0
+    omegaReMin = 0.0001
     omegaReMax = 1.0
     omegaImMin = 0.0001
-    omegaImMax = 0.1
+    omegaImMax = 1.0 #0.1
+
+    # omegaReMin = 0.01
+    # omegaReMax = 2.0
+    # omegaImMin = 0.01
+    # omegaImMax = 2.0
 
     nbRe = 20
     nbIm = 20

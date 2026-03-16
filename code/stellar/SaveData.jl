@@ -43,8 +43,8 @@ end
 function save_dominant_mode_stellar!(omega::ComplexF64, separation::Float64=0.01)
 
     # Save as hf5 file all data
-    mkpath("data/binary/")
-    namefile = "data/binary/data_dominant_mode_stars.hf5"
+    mkpath("data/temp/stellar/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    namefile = "data/temp/stellar/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/omega_dominant_fstar_$(f_star)_fdisk_$(f_disk).hf5"
 
     file = h5open(namefile, "w")
 
@@ -57,7 +57,7 @@ function save_dominant_mode_stellar!(omega::ComplexF64, separation::Float64=0.01
     write(file, "gamma", 0.0)
     write(file, "nbxi", 0.0)
 
-    # Stellar parameters
+     # Stellar parameters
     write(file, "f_star", 1.0)
     write(file, "n1max", n1max)
     write(file, "Ku", Ku)

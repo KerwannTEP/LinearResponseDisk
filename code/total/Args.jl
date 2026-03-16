@@ -21,6 +21,10 @@ tabargs = ArgParseSettings()
     help = "Total mass of the system. Default: 1.0"
     arg_type = Float64
     default = 1.0
+    # "--M_disk"
+    # help = "Total mass of the disk. Default: 1.0"
+    # arg_type = Float64
+    # default = 1.0
     "--a"
     help = "Characteristic length of the system. Default: 1.0"
     arg_type = Float64
@@ -109,6 +113,7 @@ const HAS_GAS = parsed_args["gas"]
 const HAS_STARS = parsed_args["stars"]
 const G = parsed_args["G"]
 const Mtot = parsed_args["M"]
+# const M_d = parsed_args["M_disk"]
 const ac = parsed_args["a"]
 const m = parsed_args["m"]
 const nmax = parsed_args["nmax"]
@@ -116,6 +121,7 @@ const nbasis = nmax + 1
 
 @assert (G > 0.0) "ERROR : G <= 0.0"
 @assert (Mtot > 0.0) "ERROR : M <= 0.0"
+# @assert (M_d > 0.0) "ERROR : M_disk <= 0.0"
 @assert (ac > 0.0) "ERROR : a <= 0.0"
 @assert (m >= 0) "ERROR : m < 0"
 @assert (nmax >= 0) "ERROR : nmax < 0"
@@ -128,10 +134,14 @@ const f_star = (!HAS_GAS ? 1.0 : (!HAS_STARS ? 0.0 : parsed_args["f_star"]))
 const f_disk = parsed_args["f_disk"]
 
 const M_d = Mtot * f_disk
-
 const M_s = M_d * f_star
 const M_g = M_d * (1.0 - f_star)
-const M_h = Mtot * f_disk
+const M_h = Mtot * (1.0 - f_disk)
+
+# const M_s = M_d * f_star
+# const M_g = M_d * (1.0 - f_star)
+# const Mtot = M_d / f_disk
+# const M_h = Mtot - M_d
 
 const eps = parsed_args["eps"]
 const exp_polytrope = parsed_args["Gamma"]
@@ -141,7 +151,8 @@ const nbxi = parsed_args["nbxi"]
 
 @assert (f_star >= 0.0) "ERROR : f_star < 0.0"
 @assert (f_star <= 1.0) "ERROR : f_star > 1.0"
-@assert (f_disk >= 0.0) "ERROR : f_disk < 0.0"
+# @assert (f_disk >= 0.0) "ERROR : f_disk < 0.0"
+@assert (f_disk > 0.0) "ERROR : f_disk <= 0.0"
 @assert (f_disk <= 1.0) "ERROR : f_disk > 1.0"
 @assert (eps >= 0.0) "ERROR : eps < 0.0"
 @assert (nbxi > 0) "ERROR : nxi <= 0"

@@ -88,10 +88,15 @@ function generate_modes!()
         nbRe = 200
         nbIm = 200
 
-        omegaReMin = 0.0
-        omegaReMax = 1.0
-        omegaImMin = 0.0001
-        omegaImMax = 0.1
+        # omegaReMin = 0.001
+        # omegaReMax = 1.0
+        # omegaImMin = 0.001
+        # omegaImMax = 0.1
+
+        omegaReMin = 0.01
+    omegaReMax = 2.0
+    omegaImMin = 0.01
+    omegaImMax = 2.0
 
         plot_frequency_space_total!(omegaReMin, omegaReMax, nbRe, omegaImMin, omegaImMax, nbIm,
                                 model_gas, tables_basis, matrix_arrays, FHT_even, tabaHcoef_even,
@@ -102,10 +107,10 @@ function generate_modes!()
         println("Searching for unstable modes ...")
         println("--------------------------------")
 
-        omegaReMin = 0.0
-        omegaReMax = 1.0
-        omegaImMin = 0.0001
-        omegaImMax = 0.1
+        # omegaReMin = 0.001
+        # omegaReMax = 1.0
+        # omegaImMin = 0.001
+        # omegaImMax = 0.1
 
         nbRe = 10
         nbIm = 10
@@ -250,11 +255,16 @@ function compute_dominant_modes!()
         println("Searching for unstable modes ...")
         println("--------------------------------")
 
-        omegaReMin = 0.0
-        omegaReMax = 1.0
-        omegaImMin = 0.0001
-        omegaImMax = 0.1
+        # omegaReMin = 0.0001
+        # omegaReMax = 1.0
+        # omegaImMin = 0.0001
+        # omegaImMax = 0.1
 
+                omegaReMin = 0.01
+    omegaReMax = 2.0
+    omegaImMin = 0.01
+    omegaImMax = 2.0
+    
         nbRe = 10
         nbIm = 10
         separation = 0.01

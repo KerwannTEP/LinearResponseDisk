@@ -65,7 +65,7 @@ function find_modes_gas(omegaReMin::Float64, omegaReMax::Float64, nbRe::Int64,
 
     tab_omega0 = [tabReOmega[i] + 1im * tabImOmega[j] for i=1:nbRe,j=1:nbIm]
     tab_omega = zeros(ComplexF64, nbomega)
-    tab_log10absdetE = zeros(ComplexF64, nbomega)
+    tab_log10absdetE = zeros(Float64, nbomega)
 
     p = Progress(nbomega)
 
@@ -79,7 +79,8 @@ function find_modes_gas(omegaReMin::Float64, omegaReMax::Float64, nbRe::Int64,
 
     end
 
-    tab_modes = filter_modes(tab_omega, separation)
+    # tab_modes = filter_modes(tab_omega, separation)
+    tab_modes = filter_modes2(tab_omega, tab_log10absdetE, separation)
 
     return tab_modes
 
@@ -97,7 +98,11 @@ function find_dominant_modes_gas(omegaReMin::Float64, omegaReMax::Float64, nbRe:
 
     sort!(tab_modes, by = x->abs(imag(x)))
 
-    return tab_modes[end]
+    if (length(tab_modes) > 0)
+        return tab_modes[end]
+    else
+        return 0.0 + 0.0im 
+    end
 
 end
 

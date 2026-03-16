@@ -4,6 +4,10 @@ function generate_modes_gas!()
     println("Creating gas model ...")
     println("gamma = ", pref_polytrope)
 
+    println("M_g = $(M_g)")
+    println("M_s = $(M_s)")
+    println("M_h = $(M_h)")
+
     params_model = ParametersGas(G, pref_polytrope, exp_polytrope)
     model = ModelGas(_Sigma0_KP, _psi0_KP, 
                      _d_Sigma0_dR_KP, _d_psi0_dR_KP,
@@ -37,10 +41,15 @@ function generate_modes_gas!()
     println("Sampling the frequency space ...")
     println("--------------------------------")
 
-    omegaReMin = 0.0
+    omegaReMin = 0.01
     omegaReMax = 2.0
     omegaImMin = 0.01
     omegaImMax = 2.0
+
+    # omegaReMin = 0.0
+    # omegaReMax = 1.0
+    # omegaImMin = 0.0001
+    # omegaImMax = 0.1
 
     nbRe = 200
     nbIm = 200
@@ -53,7 +62,7 @@ function generate_modes_gas!()
     println("Searching for unstable modes ...")
     println("--------------------------------")
 
-    omegaReMin = 0.0
+    omegaReMin = 0.01
     omegaReMax = 2.0
     omegaImMin = 0.01
     omegaImMax = 2.0
@@ -152,7 +161,7 @@ function compute_dominant_modes_gas!()
     println("Searching for unstable modes ...")
     println("--------------------------------")
 
-    omegaReMin = 0.0
+    omegaReMin = 0.01
     omegaReMax = 2.0
     omegaImMin = 0.01
     omegaImMax = 2.0
