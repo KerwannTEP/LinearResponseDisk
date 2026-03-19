@@ -25,19 +25,22 @@ function _angdetE_opti(omega::ComplexF64, nbasis::Int64, model::ModelGas, tables
 
 end
 
-function find_fastest_mode(omegaReMin::Float64, omegaReMax::Float64, nbRe::Int64,
-                    omegaImMin::Float64, omegaImMax::Float64, nbIm::Int64,
+function find_fastest_mode(omegaReMin::Float64, omegaReMax::Float64, 
+                    omegaImMin::Float64, omegaImMax::Float64, 
                     model::ModelGas, tables_basis::TableBasis, 
                     matrix_arrays::MatrixArrays, 
                     FHT::FiniteHilbertTransform.AbstractFHT,
                     tabaHcoef::Array{Float64,4},
                     tabωminωmax::Matrix{Float64},
                     params::LinearResponse.LinearParameters,
-                    tol::Float64=1e-4)
-    
+                    dRe::Float64=0.01, dIm::Float64=0.01,
+                    tol::Float64=1e-10)
     
     # Find the growth rate
-    
+
+    nbRe = floor(Int64, (omegaReMax-omegaReMin)/dRe)
+    nbIm = floor(Int64, (omegaImMax-omegaImMin)/dIm)
+
     y_low = omegaImMin
     y_high = omegaImMax
     ncontour = 2*nbRe + 2*nbIm
@@ -52,7 +55,7 @@ function find_fastest_mode(omegaReMin::Float64, omegaReMax::Float64, nbRe::Int64
      FHT_list = [deepcopy(FHT) for k=1:Threads.nthreads()]
 
 
-    while (y_high - y_low) > tol
+    while (y_high - y_low) > tol  
         y_mid = (y_low + y_high)/2
 
         # Compute winding om upper region
@@ -157,7 +160,30 @@ function find_fastest_mode(omegaReMin::Float64, omegaReMax::Float64, nbRe::Int64
     x_mid = 0.5 * (x_low + x_high)
     omega_mode = x_mid + y_mid * 1im
 
-    return omega_mode
+    # Check winding number
+    eps = min((y_mid - omegaImMin)/2, 0.01)
+
+    Threads.@threads :static for i=1:ncontour
+        phi = 2*pi/ncontour * (i-0.5)
+
+        tid = Threads.threadid()
+        k = pos_threadid[tid]
+        z = omega_mode + eps*exp(1im * phi)
+    
+        arg_det = _angdetE_opti(z, nbasis, model, tables_basis, matrix_arrays, pre, works[k], 
+                            FHT_list[k], tabaHcoef, tabωminωmax, params)
+        tab_ang[i] = arg_det
+    end
+
+    tab_ang = unwrap(tab_ang)
+    winding_number = (tab_ang[end]-tab_ang[1])/(2*pi)
+    # println("Final winding_number = ", winding_number)
+
+    if (abs(winding_number) > 0.5)
+        return omega_mode
+    else
+        return nothing
+    end
 end
 
 

@@ -47,36 +47,44 @@ function generate_modes_stellar!()
     println("Searching for unstable modes ...")
     println("--------------------------------")
     
-    nbRe = 100
-    nbIm = 50
+    dRe = 0.01
+    dIm = 0.01
     tol = 1e-15
 
-    @time omega_dominant = find_fastest_mode(omegaReMin, omegaReMax, nbRe,
-                            omegaImMin, omegaImMax, nbIm,
+    @time omega_dominant = find_fastest_mode(omegaReMin, omegaReMax, 
+                            omegaImMin, omegaImMax, 
                             FHT_even, tabaHcoef_even, tabωminωmax_even, params_even,
-                            tol)
-
-
-    println("Dominant mode : $(omega_dominant)")
+                            dRe, dIm, tol)
 
 
     println("--------------------------------")
-    println("Computing the shape of the modes ...")    
-    println("--------------------------------")
 
-    Lmax = 2.0
+    if (isnothing(omega_dominant))
+        println("Dominant mode : No modes.")
+    else
+        println("Dominant mode : $(omega_dominant)")
 
-    nbx = 100
-    nby = 100
+        println("--------------------------------")
+        println("Computing the shape of the modes ...")
+        println("--------------------------------")
 
-    plot_shape_modes_stellar!(Lmax, nbx, nby, omega_dominant, FHT_even, tabaHcoef_even, tabωminωmax_even, params_even)
+        Lmax = 2.0
 
+        nbx = 100
+        nby = 100
+
+        plot_shape_modes_stellar!(Lmax, nbx, nby, omega_dominant, FHT_even, tabaHcoef_even, tabωminωmax_even, params_even)
+    end
 
     println("--------------------------------")
     println("Saving data ...")
     println("--------------------------------")
 
-    save_data_stellar!(omega_dominant)
+    if (isnothing(omega_dominant))
+        save_data_stellar!(0.0 + 0.0im)
+    else
+        save_data_stellar!(omega_dominant)
+    end
 
     return nothing 
 
@@ -121,23 +129,29 @@ function compute_dominant_modes_stellar!()
     omegaImMin = 0.01
     omegaImMax = 2.0
     
-    nbRe = 100
-    nbIm = 50
+    dRe = 0.01
+    dIm = 0.01
     tol = 1e-15
 
-    @time omega_dominant = find_fastest_mode(omegaReMin, omegaReMax, nbRe,
-                            omegaImMin, omegaImMax, nbIm,
+    @time omega_dominant = find_fastest_mode(omegaReMin, omegaReMax, 
+                            omegaImMin, omegaImMax, 
                             FHT_even, tabaHcoef_even, tabωminωmax_even, params_even,
-                            tol)
+                            dRe, dIm, tol)
 
 
     println("--------------------------------")
     println("Saving data ...")
     println("--------------------------------")
 
-    println("Dominant mode : $(omega_dominant)")
+    if (isnothing(omega_dominant))
+        println("Dominant mode : No modes.")
+        save_data_stellar!(0.0 + 0.0im)
+    else
+        println("Dominant mode : $(omega_dominant)")
+        save_data_stellar!(omega_dominant)
+    end
 
-    save_data_stellar!(omega_dominant)
+    println("--------------------------------")
 
     return nothing 
 
