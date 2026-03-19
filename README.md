@@ -38,6 +38,9 @@ to install the following packages:
 - `LinearAlgebra`
 - `Plots`
 - `ProgressMeter`
+- `HypergeometricFunctions`
+- `PolynomialRoots`
+- `DSP`
 
 The first five packages are part of the [JuliaStellarDynamics](https://github.com/JuliaStellarDynamics) package. The branches we require are given in the `Import_pkg.jl`.
 
