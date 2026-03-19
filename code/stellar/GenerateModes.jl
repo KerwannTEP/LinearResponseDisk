@@ -31,65 +31,33 @@ function generate_modes_stellar!()
     println("Sampling the frequency space ...")
     println("--------------------------------")
     
-    omegaReMin = 0.0001
-    omegaReMax = 1.0
-    omegaImMin = 0.0001
-    omegaImMax = 1.0 #0.1 #0.4 #0.1
-
-    #   omegaReMin = 0.01
-    # omegaReMax = 2.0
-    # omegaImMin = 0.01
-    # omegaImMax = 2.0
-
     nbRe = 200
     nbIm = 200
+
+    omegaReMin = -2.0
+    omegaReMax = 2.0
+    omegaImMin = 0.01
+    omegaImMax = 2.0
 
     plot_frequency_space_stellar!(omegaReMin, omegaReMax, nbRe, omegaImMin, omegaImMax, nbIm,
                                        FHT_even, tabaHcoef_even, tabωminωmax_even, params_even)
 
 
-    # CAUTION !!!!
-    # FOR SOME REASON, REUSING omega MESSES UP WITH THE PLOTTING ABOVE !!!
-
-
     println("--------------------------------")
     println("Searching for unstable modes ...")
     println("--------------------------------")
+    
+    nbRe = 100
+    nbIm = 50
+    tol = 1e-15
 
-    # omegaReMin = 0.0001
-    # omegaReMax = 1.0
-    # omegaImMin = 0.0001
-    # omegaImMax = 1.0 #0.4 #0.1
-
-    nbRe = 20
-    nbIm = 20
-
-    separation = 0.01
-    tab_modes = find_modes_stellar(omegaReMin, omegaReMax, nbRe, omegaImMin, omegaImMax, nbIm,
-                                   FHT_even, tabaHcoef_even, tabωminωmax_even, params_even, separation)
-
-    println("List of the unstable modes : ")
-    display(tab_modes)
+    @time omega_dominant = find_fastest_mode(omegaReMin, omegaReMax, nbRe,
+                            omegaImMin, omegaImMax, nbIm,
+                            FHT_even, tabaHcoef_even, tabωminωmax_even, params_even,
+                            tol)
 
 
-    println("--------------------------------")
-    println("Plotting the unstable modes ...")
-    println("--------------------------------")
-
-    plt = scatter( real.(tab_modes), imag.(tab_modes),
-                xlabel=L"\mathrm{Re}\, \omega", ylabel=L"\mathrm{Im}\, \omega", 
-                title="Modes of the stars",
-                xlims=(omegaReMin, omegaReMax),
-                ylims=(omegaImMin, omegaImMax),
-                c=:red,
-                frame=:box,
-                legend=false)
-
-    mkpath("data/figures/")
-    savefig(plt, "data/figures/modes_stars.pdf")
-
-    display(plt)
-    readline()
+    println("Dominant mode : $(omega_dominant)")
 
 
     println("--------------------------------")
@@ -101,14 +69,14 @@ function generate_modes_stellar!()
     nbx = 100
     nby = 100
 
-    plot_shape_modes_stellar!(Lmax, nbx, nby, tab_modes, FHT_even, tabaHcoef_even, tabωminωmax_even, params_even)
+    plot_shape_modes_stellar!(Lmax, nbx, nby, omega_dominant, FHT_even, tabaHcoef_even, tabωminωmax_even, params_even)
 
 
     println("--------------------------------")
     println("Saving data ...")
     println("--------------------------------")
 
-    save_data_stellar!(tab_modes, separation)
+    save_data_stellar!(omega_dominant)
 
     return nothing 
 
@@ -148,22 +116,19 @@ function compute_dominant_modes_stellar!()
     println("Searching for unstable modes ...")
     println("--------------------------------")
 
-    omegaReMin = 0.0001
-    omegaReMax = 1.0
-    omegaImMin = 0.0001
-    omegaImMax = 1.0 #0.1
+    omegaReMin = -2.0
+    omegaReMax = 2.0
+    omegaImMin = 0.01
+    omegaImMax = 2.0
+    
+    nbRe = 100
+    nbIm = 50
+    tol = 1e-15
 
-    # omegaReMin = 0.01
-    # omegaReMax = 2.0
-    # omegaImMin = 0.01
-    # omegaImMax = 2.0
-
-    nbRe = 20
-    nbIm = 20
-
-    separation = 0.01
-    omega_dominant = find_dominant_modes_stellar(omegaReMin, omegaReMax, nbRe, omegaImMin, omegaImMax, nbIm,
-                                   FHT_even, tabaHcoef_even, tabωminωmax_even, params_even, separation)
+    @time omega_dominant = find_fastest_mode(omegaReMin, omegaReMax, nbRe,
+                            omegaImMin, omegaImMax, nbIm,
+                            FHT_even, tabaHcoef_even, tabωminωmax_even, params_even,
+                            tol)
 
 
     println("--------------------------------")
@@ -172,7 +137,7 @@ function compute_dominant_modes_stellar!()
 
     println("Dominant mode : $(omega_dominant)")
 
-    save_dominant_mode_stellar!(omega_dominant, separation)
+    save_data_stellar!(omega_dominant)
 
     return nothing 
 

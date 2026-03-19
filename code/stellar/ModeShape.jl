@@ -3,7 +3,7 @@
 ########################################################################################################################
 
 function plot_shape_modes_stellar!(Lmax::Float64, nbx::Int64, nby::Int64, 
-                                   tab_modes::Array{ComplexF64, 1},
+                                   omega::ComplexF64,
                                    FHT::FiniteHilbertTransform.AbstractFHT,
                                    tabaHcoef::Array{Float64,4},
                                    tabωminωmax::Matrix{Float64},
@@ -51,72 +51,69 @@ function plot_shape_modes_stellar!(Lmax::Float64, nbx::Int64, nby::Int64,
     matrixH = zeros(ComplexF64, nbasis, nbasis)
 
 
-    for (k, omega) in enumerate(tab_modes)
+    println("--------------------------------")
 
-        println("--------------------------------")
+    fill!(matrixH,0.0 + 0.0*im)
+    LinearResponse.tabM!(omega,matrixH,tabaHcoef,tabωminωmax,FHT,params)
 
-        fill!(matrixH,0.0 + 0.0*im)
-        LinearResponse.tabM!(omega,matrixH,tabaHcoef,tabωminωmax,FHT,params)
+    # The matrix H is the stellar matrix for a self-consistent system of mass M 
+    # Hence the prefactor f_star * f_disk in front 
+    # See paper (to do)
+    eigenvalues = eigvals(f_disk * f_star * matrixH)
+    eigenvectors = eigvecs(f_disk * f_star * matrixH)
 
-        # The matrix H is the stellar matrix for a self-consistent system of mass M 
-        # Hence the prefactor f_star * f_disk in front 
-        # See paper (to do)
-        eigenvalues = eigvals(f_disk * f_star * matrixH)
-        eigenvectors = eigvecs(f_disk * f_star * matrixH)
-
-        # Find which one is the eigenvalue 1 (in practise, take the closest)
-        dist2_min = Inf 
-        index = 1
-        for k=1:nbasis
-            dist2 = abs2(eigenvalues[k] - 1.0)
-            if (dist2 < dist2_min)
-                index = k
-                dist2_min = dist2
-            end
+    # Find which one is the eigenvalue 1 (in practise, take the closest)
+    dist2_min = Inf 
+    index = 1
+    for k=1:nbasis
+        dist2 = abs2(eigenvalues[k] - 1.0)
+        if (dist2 < dist2_min)
+            index = k
+            dist2_min = dist2
         end
-
-        println("Selected eigenvalue : $(eigenvalues[index])")
-        taban = eigenvectors[:, index]
-        
-        println("Eigenvector for the mode $(k):")
-        display(taban)
-        
-
-        index = 1
-        for iy=1:nby 
-            y = taby[iy]
-            for ix=1:nbx 
-                x = tabx[ix]
-                theta = atan(y, x)
-                Sigma = 0.0
-                for n=0:nmax
-                    Dnl = tab_Dnm_plot[n+1, index]
-                    Sigma += taban[n+1] * Dnl * exp(1im * m * theta)
-                end
-                tabSigma[index] = real(Sigma)
-                index += 1
-            end
-        end
-
-        # TODO 
-        # ILR : m*Omega(R) - kappa = m*Re(omega_mode)
-        # OLR : m*Omega(R) + kappa = m*Re(omega_mode)
-
-        plt = contourf(tabx, taby, tabSigma, 
-                        xlims=(xmin, xmax),
-                        ylims=(ymin, ymax),
-                        xlabel=L"x", ylabel=L"y", 
-                        aspect_ratio=1,
-                        margin=0Plots.mm,
-                        title=L"\delta \Sigma_{m=2}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
-
-        mkpath("data/figures/")
-        savefig(plt, "data/figures/shape_mode_$(k)_stars.pdf")
-
-        display(plt)
-        readline()
-
     end
+
+    println("Selected eigenvalue : $(eigenvalues[index])")
+    taban = eigenvectors[:, index]
+    
+    println("Eigenvector for the mode:")
+    display(taban)
+    
+
+    index = 1
+    for iy=1:nby 
+        y = taby[iy]
+        for ix=1:nbx 
+            x = tabx[ix]
+            theta = atan(y, x)
+            Sigma = 0.0
+            for n=0:nmax
+                Dnl = tab_Dnm_plot[n+1, index]
+                Sigma += taban[n+1] * Dnl * exp(1im * m * theta)
+            end
+            tabSigma[index] = real(Sigma)
+            index += 1
+        end
+    end
+
+    # TODO 
+    # ILR : m*Omega(R) - kappa = m*Re(omega_mode)
+    # OLR : m*Omega(R) + kappa = m*Re(omega_mode)
+
+    plt = contourf(tabx, taby, tabSigma, 
+                    xlims=(xmin, xmax),
+                    ylims=(ymin, ymax),
+                    xlabel=L"x", ylabel=L"y", 
+                    aspect_ratio=1,
+                    margin=0Plots.mm,
+                    title=L"\delta \Sigma_{m=2}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
+
+    mkpath("data/figures/")
+    savefig(plt, "data/figures/shape_mode_stars.pdf")
+
+    display(plt)
+    readline()
+
 
     return nothing
 
