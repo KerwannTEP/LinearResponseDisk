@@ -50,7 +50,7 @@ end
 ########################################################################################################################
 
 function plot_shape_modes_total!(Lmax::Float64, nbx::Int64, nby::Int64, 
-                            tab_modes::Array{ComplexF64, 1}, model::ModelGas,
+                            omega::ComplexF64, model::ModelGas,
                             tables_basis::TableBasis, matrix_arrays::MatrixArrays,
                             FHT::FiniteHilbertTransform.AbstractFHT,
                             tabaHcoef::Array{Float64,4},
@@ -100,73 +100,77 @@ function plot_shape_modes_total!(Lmax::Float64, nbx::Int64, nby::Int64,
     tab_Dnm_plot = tables_basis_plot.tab_Dnm
    
 
-    for (k, omega) in enumerate(tab_modes)
+    println("--------------------------------")
+    tabanbn = find_eigenmode(omega, nbasis, model, tables_basis, matrix_arrays, FHT,
+                            tabaHcoef, tabωminωmax, params) 
 
-        println("--------------------------------")
-        tabanbn = find_eigenmode(omega, nbasis, model, tables_basis, matrix_arrays, FHT,
-                               tabaHcoef, tabωminωmax, params) 
+    taban = tabanbn[1:nbasis]
+    tabbn = tabanbn[nbasis+1:2*nbasis]
+    
+    println("Eigenvector for the gas mode:")
+    display(taban)
+    println("Eigenvector for the stellar mode:")
+    display(tabbn)
+    
+    sumaSq = 0.0
+    sumbSq = 0.0
 
-        taban = tabanbn[1:nbasis]
-        tabbn = tabanbn[nbasis+1:2*nbasis]
-        
-        println("Eigenvector for the gas mode $(k):")
-        display(taban)
-        println("Eigenvector for the stellar mode $(k):")
-        display(tabbn)
-        
+    index = 1
+    for iy=1:nby 
+        y = taby[iy]
+        for ix=1:nbx 
+            x = tabx[ix]
+            theta = atan(y, x)
+            Sigma_gas = 0.0
+            Sigma_stellar = 0.0
+            for n=0:nmax
+                Dnl = tab_Dnm_plot[n+1, index]
+                Sigma_gas += taban[n+1] * Dnl * exp(1im * m * theta)
+                Sigma_stellar += tabbn[n+1] * Dnl * exp(1im * m * theta)
 
-        index = 1
-        for iy=1:nby 
-            y = taby[iy]
-            for ix=1:nbx 
-                x = tabx[ix]
-                theta = atan(y, x)
-                Sigma_gas = 0.0
-                Sigma_stellar = 0.0
-                for n=0:nmax
-                    Dnl = tab_Dnm_plot[n+1, index]
-                    Sigma_gas += taban[n+1] * Dnl * exp(1im * m * theta)
-                    Sigma_stellar += tabbn[n+1] * Dnl * exp(1im * m * theta)
-                end
-                tabSigma_gas[index] = real(Sigma_gas)
-                tabSigma_stellar[index] = real(Sigma_stellar)
-                index += 1
+                sumaSq += abs2(taban[n+1])
+                sumbSq += abs2(tabbn[n+1])
+
             end
+            tabSigma_gas[index] = real(Sigma_gas)
+            tabSigma_stellar[index] = real(Sigma_stellar)
+            index += 1
         end
-
-        # TODO 
-        # ILR : m*Omega(R) - kappa = m*Re(omega)
-        # OLR : m*Omega(R) + kappa = m*Re(omega)
-
-        plt = contourf(tabx, taby, tabSigma_gas, 
-                        xlims=(xmin, xmax),
-                        ylims=(ymin, ymax),
-                        xlabel=L"x", ylabel=L"y", 
-                        aspect_ratio=1,
-                        margin=0Plots.mm,
-                        title=L"\delta \Sigma_{m=2}^{\mathrm{gas}}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
-
-        mkpath("data/figures/")
-        savefig(plt, "data/figures/shape_mode_$(k)_total_gas.pdf")
-
-        display(plt)
-        readline()
-
-        plt = contourf(tabx, taby, tabSigma_stellar, 
-                        xlims=(xmin, xmax),
-                        ylims=(ymin, ymax),
-                        xlabel=L"x", ylabel=L"y", 
-                        aspect_ratio=1,
-                        margin=0Plots.mm,
-                        title=L"\delta \Sigma_{m=2}^{\mathrm{stellar}}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
-
-        mkpath("data/figures/")
-        savefig(plt, "data/figures/shape_mode_$(k)_total_stars.pdf")
-
-        display(plt)
-        readline()
-
     end
+
+    println("Gas/Stars of mode : ", sqrt(sumaSq/sumbSq))
+
+    # TODO 
+    # ILR : m*Omega(R) - kappa = m*Re(omega)
+    # OLR : m*Omega(R) + kappa = m*Re(omega)
+
+    plt = contourf(tabx, taby, tabSigma_gas, 
+                    xlims=(xmin, xmax),
+                    ylims=(ymin, ymax),
+                    xlabel=L"x", ylabel=L"y", 
+                    aspect_ratio=1,
+                    margin=0Plots.mm,
+                    title=L"\delta \Sigma_{m=2}^{\mathrm{gas}}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
+
+    mkpath("data/figures/")
+    savefig(plt, "data/figures/shape_mode_total_gas.pdf")
+
+    display(plt)
+    readline()
+
+    plt = contourf(tabx, taby, tabSigma_stellar, 
+                    xlims=(xmin, xmax),
+                    ylims=(ymin, ymax),
+                    xlabel=L"x", ylabel=L"y", 
+                    aspect_ratio=1,
+                    margin=0Plots.mm,
+                    title=L"\delta \Sigma_{m=2}^{\mathrm{stellar}}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
+
+    mkpath("data/figures/")
+    savefig(plt, "data/figures/shape_mode_total_stars.pdf")
+
+    display(plt)
+    readline()
 
     return nothing
 

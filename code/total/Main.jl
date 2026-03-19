@@ -11,11 +11,14 @@ using LinearAlgebra
 using LaTeXStrings
 using ProgressMeter
 using HDF5
-
+using HypergeometricFunctions
+using PolynomialRoots
+using DSP # For unwrapping angles
 
 include("Args.jl")
 include("Multithreading.jl")
 include("Tools.jl")
+include("ComputeAlphaMax.jl")
 
 include("../gas/Gas.jl")
 include("../stellar/Stellar.jl")
@@ -28,6 +31,8 @@ include("GenerateModes.jl")
 
 
 const pos_threadid = get_pos_threadid()
+
+println("Number of threads : $(Threads.nthreads())")
 
 
 # generate_modes!()
