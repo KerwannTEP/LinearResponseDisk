@@ -39,7 +39,7 @@ end
 ########################################################################################################################
 
 function plot_shape_modes_gas!(Lmax::Float64, nbx::Int64, nby::Int64, 
-                            tab_modes::Array{ComplexF64, 1}, model::ModelGas,
+                            omega::ComplexF64, model::ModelGas,
                             tables_basis::TableBasis, matrix_arrays::MatrixArrays)
 
 
@@ -85,50 +85,46 @@ function plot_shape_modes_gas!(Lmax::Float64, nbx::Int64, nby::Int64,
     tab_Dnm_plot = tables_basis_plot.tab_Dnm
    
 
-    for (k, omega) in enumerate(tab_modes)
+    println("--------------------------------")
+    taban = find_eigenmode(omega, nbasis, model, tables_basis, matrix_arrays) 
+    
+    println("Eigenvector for the mode:")
+    display(taban)
+    
 
-        println("--------------------------------")
-        taban = find_eigenmode(omega, nbasis, model, tables_basis, matrix_arrays) 
-        
-        println("Eigenvector for the mode $(k):")
-        display(taban)
-        
-
-        index = 1
-        for iy=1:nby 
-            y = taby[iy]
-            for ix=1:nbx 
-                x = tabx[ix]
-                theta = atan(y, x)
-                Sigma = 0.0
-                for n=0:nmax
-                    Dnl = tab_Dnm_plot[n+1, index]
-                    Sigma += taban[n+1] * Dnl * exp(1im * m * theta)
-                end
-                tabSigma[index] = real(Sigma)
-                index += 1
+    index = 1
+    for iy=1:nby 
+        y = taby[iy]
+        for ix=1:nbx 
+            x = tabx[ix]
+            theta = atan(y, x)
+            Sigma = 0.0
+            for n=0:nmax
+                Dnl = tab_Dnm_plot[n+1, index]
+                Sigma += taban[n+1] * Dnl * exp(1im * m * theta)
             end
+            tabSigma[index] = real(Sigma)
+            index += 1
         end
-
-        # TODO 
-        # ILR : m*Omega(R) - kappa = m*Re(omega)
-        # OLR : m*Omega(R) + kappa = m*Re(omega)
-
-        plt = contourf(tabx, taby, tabSigma, 
-                        xlims=(xmin, xmax),
-                        ylims=(ymin, ymax),
-                        xlabel=L"x", ylabel=L"y", 
-                        aspect_ratio=1,
-                        margin=0Plots.mm,
-                        title=L"\delta \Sigma_{m=2}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
-
-        mkpath("data/figures/")
-        savefig(plt, "data/figures/shape_mode_$(k)_gas.pdf")
-
-        display(plt)
-        readline()
-
     end
+
+    # TODO 
+    # ILR : m*Omega(R) - kappa = m*Re(omega)
+    # OLR : m*Omega(R) + kappa = m*Re(omega)
+
+    plt = contourf(tabx, taby, tabSigma, 
+                    xlims=(xmin, xmax),
+                    ylims=(ymin, ymax),
+                    xlabel=L"x", ylabel=L"y", 
+                    aspect_ratio=1,
+                    margin=0Plots.mm,
+                    title=L"\delta \Sigma_{m=2}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
+
+    mkpath("data/figures/")
+    savefig(plt, "data/figures/shape_mode_gas.pdf")
+
+    display(plt)
+    readline()
 
     return nothing
 

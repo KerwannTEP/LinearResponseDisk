@@ -1,4 +1,4 @@
-function save_data_gas!(tab_modes::Array{ComplexF64, 1}, separation::Float64=0.01)
+function save_data_gas!(omega::ComplexF64)
 
     # Save as hf5 file all data
     mkpath("data/binary/")
@@ -30,8 +30,7 @@ function save_data_gas!(tab_modes::Array{ComplexF64, 1}, separation::Float64=0.0
     write(file, "nmax", nmax)
 
     # Modes
-    write(file, "separation", separation)
-    write(file, "tab_modes", tab_modes)
+    write(file, "omega", omega)
 
     close(file)
 

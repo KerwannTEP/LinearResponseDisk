@@ -41,18 +41,13 @@ function generate_modes_gas!()
     println("Sampling the frequency space ...")
     println("--------------------------------")
 
-    omegaReMin = 0.01
+    nbRe = 200
+    nbIm = 200
+
+    omegaReMin = -2.0
     omegaReMax = 2.0
     omegaImMin = 0.01
     omegaImMax = 2.0
-
-    # omegaReMin = 0.0
-    # omegaReMax = 1.0
-    # omegaImMin = 0.0001
-    # omegaImMax = 0.1
-
-    nbRe = 200
-    nbIm = 200
 
     plot_frequency_space_gas!(omegaReMin, omegaReMax, nbRe, omegaImMin, omegaImMax, nbIm,
                                 model, tables_basis, matrix_arrays)
@@ -61,42 +56,17 @@ function generate_modes_gas!()
     println("--------------------------------")
     println("Searching for unstable modes ...")
     println("--------------------------------")
+    
+    nbRe = 100
+    nbIm = 50
+    tol = 1e-15
 
-    omegaReMin = 0.01
-    omegaReMax = 2.0
-    omegaImMin = 0.01
-    omegaImMax = 2.0
-
-    nbRe = 10
-    nbIm = 10
-    separation = 0.01
-
-    tab_modes = find_modes_gas(omegaReMin, omegaReMax, nbRe,
+    @time omega_dominant = find_fastest_mode(omegaReMin, omegaReMax, nbRe,
                             omegaImMin, omegaImMax, nbIm,
-                            model, tables_basis, matrix_arrays, separation)
-
-    println("List of the unstable modes : ")
-    display(tab_modes)
+                            model, tables_basis, matrix_arrays, tol)
 
 
-    println("--------------------------------")
-    println("Plotting the unstable modes ...")
-    println("--------------------------------")
-
-    plt = scatter( real.(tab_modes), imag.(tab_modes),
-                xlabel=L"\mathrm{Re}\, \omega", ylabel=L"\mathrm{Im}\, \omega", 
-                title="Modes of the gas",
-                xlims=(omegaReMin, omegaReMax),
-                ylims=(omegaImMin, omegaImMax),
-                c=:red,
-                frame=:box,
-                legend=false)
-
-    mkpath("data/figures/")
-    savefig(plt, "data/figures/modes_gas.pdf")
-
-    display(plt)
-    readline()
+    println("Dominant mode : $(omega_dominant)")
 
 
     println("--------------------------------")
@@ -108,14 +78,14 @@ function generate_modes_gas!()
     nbx = 100
     nby = 100
 
-    plot_shape_modes_gas!(Lmax, nbx, nby, tab_modes, model, tables_basis, matrix_arrays)
+    plot_shape_modes_gas!(Lmax, nbx, nby, omega_dominant, model, tables_basis, matrix_arrays)
 
 
     println("--------------------------------")
     println("Saving data ...")
     println("--------------------------------")
 
-    save_data_gas!(tab_modes, separation)
+    save_data_gas!(omega_dominant)
 
     return nothing
 
@@ -161,22 +131,18 @@ function compute_dominant_modes_gas!()
     println("Searching for unstable modes ...")
     println("--------------------------------")
 
-    omegaReMin = 0.01
+    omegaReMin = -2.0
     omegaReMax = 2.0
     omegaImMin = 0.01
     omegaImMax = 2.0
+    
+    nbRe = 100
+    nbIm = 50
+    tol = 1e-15
 
-    nbRe = 10
-    nbIm = 10
-    separation = 0.01
-
-    # omega_dominant = find_dominant_modes_gas(omegaReMin, omegaReMax, nbRe,
-    #                         omegaImMin, omegaImMax, nbIm,
-    #                         model, tables_basis, matrix_arrays, separation) 
-                            
-    omega_dominant = find_dominant_modes_gas_opti(omegaReMin, omegaReMax, nbRe,
+    @time omega_dominant = find_fastest_mode(omegaReMin, omegaReMax, nbRe,
                             omegaImMin, omegaImMax, nbIm,
-                            model, tables_basis, matrix_arrays, separation) 
+                            model, tables_basis, matrix_arrays, tol)
 
     println("--------------------------------")
     println("Saving data ...")
@@ -184,7 +150,7 @@ function compute_dominant_modes_gas!()
 
     println("Dominant mode : $(omega_dominant)")
 
-    save_dominant_mode_gas!(omega_dominant, separation)
+    save_data_gas!(omega_dominant)
 
     return nothing
 
