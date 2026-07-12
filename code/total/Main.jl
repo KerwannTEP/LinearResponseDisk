@@ -1,3 +1,7 @@
+using Pkg 
+
+Pkg.activate("../../packages/LocalEnv/")
+
 using OrbitalElements
 using AstroBasis
 using DistributionFunctions
@@ -23,7 +27,7 @@ include("ComputeAlphaMax.jl")
 include("../gas/Gas.jl")
 include("../stellar/Stellar.jl")
 
-
+include("Radii.jl")
 include("FindModes.jl")
 include("ModeShape.jl")
 include("SaveData.jl")
@@ -35,5 +39,5 @@ const pos_threadid = get_pos_threadid()
 println("Number of threads : $(Threads.nthreads())")
 
 
-# generate_modes!()
-compute_dominant_modes!()
+generate_modes!()
+# compute_dominant_modes!()
