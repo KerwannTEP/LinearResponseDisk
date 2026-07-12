@@ -1,8 +1,8 @@
 function save_data_stellar!(omega::ComplexF64)
 
     # Save as hf5 file all data
-    mkpath("data/binary/")
-    namefile = "data/binary/data_stars.hf5"
+    mkpath("data/temp/stars/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    namefile = "data/temp/stars/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/omega_dominant_fstar_$(f_star)_fdisk_$(f_disk).hf5"
 
     file = h5open(namefile, "w")
 

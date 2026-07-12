@@ -1,24 +1,40 @@
 #!/bin/bash
 #SBATCH --job-name=gas_stars_scan
-#SBATCH --output=logs/out_%j.txt
-#SBATCH --error=logs/err_%j.txt
+#SBATCH --output=logs/map_dom_mode_%j.out
+#SBATCH --error=logs/map_dom_mode_%j.err
+#SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=128
+#SBATCH --hint=nomultithread
+#SBATCH --exclusive
+#SBATCH --constraint=hasnogpu
 #SBATCH --time=48:00:00
 
-HAS_GAS=true        # Is there a gas component ?
+
+module purge
+module load julia/1.11.3
+
+
+export OPENBLAS_NUM_THREADS=1
+export OPENBLAS_DYNAMIC=0
+
+export OMP_NUM_THREADS=1
+export JULIA_NUM_THREADS=$SLURM_CPUS_PER_TASK
+
+
+HAS_GAS=true	    # Is there a gas component ?
 HAS_STARS=true      # Is there a stellar component ?
 
 G=1.0               # Gravitational constant
 M=1.0               # Total mass of the system
 a=1.0               # Characteristic length of the system
 m=2                 # Azimuthal number
-nmax=25             # Maximal radial number of the basis expansion
+nmax=35             # Maximal radial number of the basis expansion
 
 
 # Disk component
 eps=0.1             # Strength of the pressure component in the gas disk (eps=0 : no pressure; eps=1 : no gravity)
-nbxi=800            # Number of nodes for the xi-integration (radial integral)
+nbxi=1600           # Number of nodes for the xi-integration (radial integral)
 
 
 # Stellar component
@@ -35,32 +51,36 @@ OVERWRITE=false     # If the quantities have already been pre-computed
 ADAPTIVEKW=false    # Use Adaptative Kw depending on the eccentricity of each orbits
 
 
-cd ../code/total/
+PATH_TO_CODE=/path/to/LinearResponseDisk/code/total/
+CODE=Main.jl
+
+PATH_TO_POST=/path/to/LinearResponseDisk/post_treatment/
+POST=GatherData.jl
+
+cd ${PATH_TO_CODE}
 
 
 # Parameter ranges
-f_star_min=0.0
+f_star_min=0.00001
 f_star_max=0.99999
 f_disk_min=0.00001
-f_disk_max=1.0
+f_disk_max=0.99999
 
-nstar=25
-ndisk=10
+nstar=30
+ndisk=30
 
 
-cd ../code/total/
+for ((j=0; j<ndisk; j++)); do
+    f_disk=$(awk "BEGIN {print $f_disk_min + $j*($f_disk_max-$f_disk_min)/($ndisk-1)}")
 
-for ((i=0; i<nstar; i++)); do
+    for ((i=0; i<nstar; i++)); do
+        f_star=$(awk "BEGIN {print $f_star_min + $i*($f_star_max-$f_star_min)/($nstar-1)}")
 
-    f_star=$(awk "BEGIN {print $f_star_min + $i*($f_star_max-$f_star_min)/($nstar-1)}")
 
-    for ((j=0; j<ndisk; j++)); do
-
-        f_disk=$(awk "BEGIN {print $f_disk_min + $j*($f_disk_max-$f_disk_min)/($ndisk-1)}")
 
         echo "Running with f_star=$f_star f_disk=$f_disk"
 
-        julia -t ${SLURM_CPUS_PER_TASK} Main.jl \
+        julia -t ${SLURM_CPUS_PER_TASK} ${PATH_TO_CODE}${CODE} \
             --gas ${HAS_GAS} --stars ${HAS_STARS} \
             --G ${G} --M ${M} \
             --a ${a} --m ${m} --nmax ${nmax} \
@@ -76,6 +96,7 @@ for ((i=0; i<nstar; i++)); do
 done
 
 
-cd ../../post_treatment
+cd ${PATH_TO_POST}
 
-julia GatherData.jl --eps ${eps} --m ${m} --mM ${mM} --alphaM ${alphaM}
+julia ${PATH_TO_POST}${POST} --eps ${eps} --m ${m} --mM ${mM} --alphaM ${alphaM}
+

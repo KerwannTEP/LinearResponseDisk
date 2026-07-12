@@ -178,7 +178,7 @@ end
 # Plot the location of the modes
 ########################################################################################################################
 
-function plot_frequency_space_stellar!(omegaReMin::Float64, omegaReMax::Float64, nbRe::Int64,
+function plot_frequency_space_stellar(omegaReMin::Float64, omegaReMax::Float64, nbRe::Int64,
                                        omegaImMin::Float64, omegaImMax::Float64, nbIm::Int64,
                                        FHT::FiniteHilbertTransform.AbstractFHT,
                                        tabaHcoef::Array{Float64,4},
@@ -249,6 +249,6 @@ function plot_frequency_space_stellar!(omegaReMin::Float64, omegaReMax::Float64,
     display(plt)
     readline()
 
-    return nothing
+    return plt
 
 end

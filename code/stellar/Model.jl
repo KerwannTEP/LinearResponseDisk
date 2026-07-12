@@ -13,11 +13,11 @@ function stellar_model_setup_even()
     # Model Potential
     ##############################
 
-    # modelname = "Toomre"
-    # model = OrbitalElements.NumericalToomre(G=G, M=M, bc=bc)
+    modelname = "Toomre_even"
+    model = OrbitalElements.NumericalToomre(G=G, M=Mtot, bc=ac)
     
-    modelname = "ToomreAnalytic_even"
-    model = OrbitalElements.SemiAnalyticToomre(G=G, M=Mtot, bc=ac)
+    # modelname = "ToomreAnalytic_even"
+    # model = OrbitalElements.SemiAnalyticToomre(G=G, M=Mtot, bc=ac)
 
     ##############################
     # Outputs directories

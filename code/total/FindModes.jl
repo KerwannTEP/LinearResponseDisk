@@ -191,7 +191,7 @@ end
 # Plot the location of the modes
 ########################################################################################################################
 
-function plot_frequency_space_total!(omegaReMin::Float64, omegaReMax::Float64, nbRe::Int64,
+function plot_frequency_space_total(omegaReMin::Float64, omegaReMax::Float64, nbRe::Int64,
                                 omegaImMin::Float64, omegaImMax::Float64, nbIm::Int64,
                                 model_gas::ModelGas, tables_basis::TableBasis, 
                                 matrix_arrays::MatrixArrays,
@@ -266,6 +266,7 @@ function plot_frequency_space_total!(omegaReMin::Float64, omegaReMax::Float64, n
     plt = contourf(tabReOmega, tabImOmega, tabLog10AbsDet, 
                 xlabel=L"\mathrm{Re}\, \omega", ylabel=L"\mathrm{Im}\, \omega", 
                 title=L"\log |\det (\mathbf{I} - \mathbf{M})|",
+                frame=:box,
                 legend=true)
 
     mkpath("data/figures/")
@@ -279,6 +280,7 @@ function plot_frequency_space_total!(omegaReMin::Float64, omegaReMax::Float64, n
                 xlabel=L"\mathrm{Re}\, \omega", ylabel=L"\mathrm{Im}\, \omega", 
                 title=L"\mathrm{arg}\, \det (\mathbf{I} - \mathbf{M})",
                 c=:hsv, linewidth=0, linecolor=:transparent,
+                frame=:box,
                 legend=false)
             
     mkpath("data/figures/")
@@ -287,6 +289,6 @@ function plot_frequency_space_total!(omegaReMin::Float64, omegaReMax::Float64, n
     display(plt)
     readline()
 
-    return nothing 
+    return plt
 
 end

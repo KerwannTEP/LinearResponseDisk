@@ -39,7 +39,7 @@ function generate_modes_stellar!()
     omegaImMin = 0.01
     omegaImMax = 2.0
 
-    plot_frequency_space_stellar!(omegaReMin, omegaReMax, nbRe, omegaImMin, omegaImMax, nbIm,
+    plt = plot_frequency_space_stellar(omegaReMin, omegaReMax, nbRe, omegaImMin, omegaImMax, nbIm,
                                        FHT_even, tabaHcoef_even, tabωminωmax_even, params_even)
 
 
@@ -63,6 +63,24 @@ function generate_modes_stellar!()
         println("Dominant mode : No modes.")
     else
         println("Dominant mode : $(omega_dominant)")
+
+        scatter!(plt, [real(omega_dominant)], [imag(omega_dominant)], 
+                markercolor = :white,          # fill color
+                markerstrokecolor = :black,    # border color
+                markersize = 5,
+                markerstrokewidth = 2,
+                xlims=(omegaReMin, omegaReMax),
+                ylims=(omegaImMin, omegaImMax),
+                frame=:box,
+                label="Mode",
+                legend=true)
+
+        mkpath("data/figures/")
+        savefig(plt, "data/figures/angle_detE_eps_mode_stars.pdf")
+            
+        display(plt)
+        readline()
+
 
         println("--------------------------------")
         println("Computing the shape of the modes ...")

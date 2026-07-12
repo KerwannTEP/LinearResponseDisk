@@ -1,8 +1,9 @@
 function save_data_total!(omega::ComplexF64)
 
     # Save as hf5 file all data
-    mkpath("data/binary/")
-    namefile = "data/binary/data_total.hf5"
+    mkpath("data/temp/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    namefile = "data/temp/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/omega_dominant_fstar_$(f_star)_fdisk_$(f_disk).hf5"
+
 
     file = h5open(namefile, "w")
 

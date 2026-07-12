@@ -33,10 +33,10 @@ cd ../code/total/
 
 
 # Parameter ranges
-f_star_min=0.0
+f_star_min=0.00001
 f_star_max=0.99999
 f_disk_min=0.5
-f_disk_max=1.0
+f_disk_max=0.99999
 
 nstar=25
 ndisk=10
@@ -60,6 +60,6 @@ for ((j=0; j<ndisk; j++)); do
 done
 
 
-cd ../../post_treatment
+cd ../../post_treatment/
 
 julia GatherData.jl --eps ${eps} --m ${m} --mM ${mM} --alphaM ${alphaM}
