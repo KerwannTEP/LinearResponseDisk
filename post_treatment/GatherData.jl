@@ -49,6 +49,7 @@ function treat_data()
     tab_f_disk = zeros(Float64, nbpq) # Y
     tab_re_omega = zeros(Float64, nbpq)
     tab_im_omega = zeros(Float64, nbpq)
+    tab_overlap = zeros(Float64, nbpq)
 
     for (i, namefile) in enumerate(list_files)
 
@@ -56,6 +57,7 @@ function treat_data()
         f_star = read(file, "f_star")
         f_disk = read(file, "f_disk")
         omega = read(file, "omega")
+        overlap = read(file, "overlap")
         close(file)
 
         # println((f_disk, f_star))
@@ -64,6 +66,7 @@ function treat_data()
         tab_f_disk[i] = f_disk
         tab_re_omega[i] = real(omega)
         tab_im_omega[i] = imag(omega)
+        tab_overlap[i] = overlap
 
     end
 
@@ -79,6 +82,7 @@ function treat_data()
     write(file, "tab_f_disk", tab_f_disk)
     write(file, "tab_re_omega", tab_re_omega)
     write(file, "tab_im_omega", tab_im_omega)
+    write(file, "tab_overlap", tab_overlap)
     write(file, "tab_unique_f_star", tab_unique_f_star)
     write(file, "tab_unique_f_disk", tab_unique_f_disk)
     close(file)
@@ -110,10 +114,26 @@ function treat_data()
     namefile="../figs/map_omega/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/map_re_omega.pdf"
     savefig(plt2, namefile)
 
+    plt3 = contourf(tab_unique_f_star, tab_unique_f_disk, tab_overlap,
+                    xlabel=L"M_{\star}/M_{\mathrm{d}}",
+                    ylabel=L"M_{\mathrm{d}}/M_{\mathrm{tot}}",
+                    frame=:box, color=:viridis, 
+                    xlims=(0, 1), 
+                    ylims=(0, 1),
+                    title=L"\mathcal{Overlap} \ \mathfrak{O}",
+                    legend=true);
+
+    mkpath("../figs/map_overlap/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/")
+    namefile="../figs/map_overlap/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/map_overlap.pdf"
+    savefig(plt3, namefile)
+
     display(plt1)
     readline()
 
     display(plt2)
+    readline()
+
+    display(plt3)
     readline()
 
     return nothing

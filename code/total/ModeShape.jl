@@ -75,8 +75,8 @@ function plot_shape_modes_total!(Lmax::Float64, nbx::Int64, nby::Int64,
 
     tabx = range(xmin, xmax, length=nbx)
     taby = range(ymin, ymax, length=nby)
-    tabSigma_gas = zeros(Float64, nbxy, 2)
-    tabSigma_stellar = zeros(Float64, nbxy, 2)
+    tabSigma_gas = zeros(Float64, nbxy)
+    tabSigma_stellar = zeros(Float64, nbxy)
 
     tab_R_plot = zeros(Float64, nbxy)
     index = 1
@@ -119,8 +119,6 @@ function plot_shape_modes_total!(Lmax::Float64, nbx::Int64, nby::Int64,
     println("Eigenvector for the stellar mode:")
     display(tabbn)
     
-    sumaSq = 0.0
-    sumbSq = 0.0
 
     index = 1
     for iy=1:nby 
@@ -135,15 +133,9 @@ function plot_shape_modes_total!(Lmax::Float64, nbx::Int64, nby::Int64,
                 Sigma_gas += taban[n+1] * Dnl * exp(1im * m * theta)
                 Sigma_stellar += tabbn[n+1] * Dnl * exp(1im * m * theta)
 
-                sumaSq += abs2(taban[n+1])
-                sumbSq += abs2(tabbn[n+1])
-
             end
-            tabSigma_gas[index, 1] = real(Sigma_gas)
-            tabSigma_stellar[index, 1] = real(Sigma_stellar)
-
-            tabSigma_gas[index, 2] = imag(Sigma_gas)
-            tabSigma_stellar[index, 2] = imag(Sigma_stellar)
+            tabSigma_gas[index] = real(Sigma_gas)
+            tabSigma_stellar[index] = real(Sigma_stellar)
 
             index += 1
         end
@@ -171,7 +163,7 @@ function plot_shape_modes_total!(Lmax::Float64, nbx::Int64, nby::Int64,
 
     θ = range(0, 2π, length=300)
 
-    plt = contourf(tabx, taby, tabSigma_gas[:, 1], 
+    plt = contourf(tabx, taby, tabSigma_gas, 
                     xlims=(xmin, xmax),
                     ylims=(ymin, ymax),
                     xlabel=L"x", ylabel=L"y", 
@@ -180,13 +172,13 @@ function plot_shape_modes_total!(Lmax::Float64, nbx::Int64, nby::Int64,
                     color=:viridis,
                     title=L"\mathrm{Re} \ \delta \Sigma_{m=2}^{\mathrm{gas}}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
 
-    plot!(plt,
-            R_C .* cos.(θ),
-            R_C .* sin.(θ);
-            color = :red,
-            lw = 1,
-            style=:dash,
-            label = "Corotation")
+    # plot!(plt,
+    #         R_C .* cos.(θ),
+    #         R_C .* sin.(θ);
+    #         color = :red,
+    #         lw = 1,
+    #         style=:dash,
+    #         label = "Corotation")
 
     mkpath("data/figures/")
     savefig(plt, "data/figures/shape_mode_total_gas_re.pdf")
@@ -194,7 +186,7 @@ function plot_shape_modes_total!(Lmax::Float64, nbx::Int64, nby::Int64,
     display(plt)
     readline()
 
-    plt = contourf(tabx, taby, tabSigma_stellar[:, 1], 
+    plt = contourf(tabx, taby, tabSigma_stellar, 
                     xlims=(xmin, xmax),
                     ylims=(ymin, ymax),
                     xlabel=L"x", ylabel=L"y", 
@@ -203,13 +195,13 @@ function plot_shape_modes_total!(Lmax::Float64, nbx::Int64, nby::Int64,
                     color=:viridis,
                     title=L"\mathrm{Re} \ \delta \Sigma_{m=2}^{\mathrm{stellar}}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
 
-    plot!(plt,
-            R_C .* cos.(θ),
-            R_C .* sin.(θ);
-            color = :red,
-            lw = 1,
-            style=:dash,
-            label = "Corotation")
+    # plot!(plt,
+    #         R_C .* cos.(θ),
+    #         R_C .* sin.(θ);
+    #         color = :red,
+    #         lw = 1,
+    #         style=:dash,
+    #         label = "Corotation")
 
     mkpath("data/figures/")
     savefig(plt, "data/figures/shape_mode_total_stars_re.pdf")
@@ -217,52 +209,65 @@ function plot_shape_modes_total!(Lmax::Float64, nbx::Int64, nby::Int64,
     display(plt)
     readline()
 
-    plt = contourf(tabx, taby, tabSigma_gas[:, 2], 
-                    xlims=(xmin, xmax),
-                    ylims=(ymin, ymax),
-                    xlabel=L"x", ylabel=L"y", 
-                    aspect_ratio=1,
-                    margin=0Plots.mm,
-                    color=:viridis,
-                    title=L"\mathrm{Im} \ \delta \Sigma_{m=2}^{\mathrm{gas}}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
 
-    plot!(plt,
-            R_C .* cos.(θ),
-            R_C .* sin.(θ);
-            color = :red,
-            lw = 1,
-            style=:dash,
-            label = "Corotation")
+    # # Both on the same figure
 
-    mkpath("data/figures/")
-    savefig(plt, "data/figures/shape_mode_total_gas_im.pdf")
+    # plt = contour(tabx, taby, tabSigma_gas[:, 1], 
+    #                 xlims=(xmin, xmax),
+    #                 ylims=(ymin, ymax),
+    #                 xlabel=L"x", ylabel=L"y", 
+    #                 aspect_ratio=1,
+    #                 margin=0Plots.mm,
+    #                 levels=5,
+    #                 color=:red,
+    #                 label="Gas",
+    #                 title=L"\mathrm{Re} \ \delta \Sigma_{m=2}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
 
-    display(plt)
-    readline()
+    # contour!(plt, tabx, taby, tabSigma_stellar[:, 1], 
+    #                 xlims=(xmin, xmax),
+    #                 ylims=(ymin, ymax),
+    #                 xlabel=L"x", ylabel=L"y", 
+    #                 aspect_ratio=1,
+    #                 margin=0Plots.mm,
+    #                 levels=5,
+    #                 color=:blue,
+    #                 label="Stellar")
 
-    plt = contourf(tabx, taby, tabSigma_stellar[:, 2], 
-                    xlims=(xmin, xmax),
-                    ylims=(ymin, ymax),
-                    xlabel=L"x", ylabel=L"y", 
-                    aspect_ratio=1,
-                    margin=0Plots.mm,
-                    color=:viridis,
-                    title=L"\mathrm{Im} \ \delta \Sigma_{m=2}^{\mathrm{stellar}}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
+    # mkpath("data/figures/")
+    # savefig(plt, "data/figures/shape_mode_total_gas_stars_re_superimposed.pdf")
 
-    plot!(plt,
-            R_C .* cos.(θ),
-            R_C .* sin.(θ);
-            color = :red,
-            lw = 1,
-            style=:dash,
-            label = "Corotation")
-
-    mkpath("data/figures/")
-    savefig(plt, "data/figures/shape_mode_total_stars_im.pdf")
-
-    display(plt)
-    readline()
+    # display(plt)
+    # readline()
 
     return nothing
+
+end
+
+
+########################################################################################################################
+# Compute the overlap
+########################################################################################################################
+
+function compute_overlap(omega::ComplexF64, model::ModelGas,
+                        tables_basis::TableBasis, matrix_arrays::MatrixArrays,
+                        FHT::FiniteHilbertTransform.AbstractFHT,
+                        tabaHcoef::Array{Float64,4},
+                        tabωminωmax::Matrix{Float64},
+                        params::LinearResponse.LinearParameters)
+
+    tabanbn = find_eigenmode(omega, nbasis, model, tables_basis, matrix_arrays, FHT,
+                            tabaHcoef, tabωminωmax, params) 
+
+    taban = tabanbn[1:nbasis]
+    tabbn = tabanbn[nbasis+1:2*nbasis]
+
+    # <rho_star, rho_gas> = sum_n b_n a_n^{*}
+    PS_stellar_gas = real(sum(taban .* conj.(tabbn)))
+    norm_gas = sqrt(sum(abs2.(taban)))
+    norm_stellar = sqrt(sum(abs2.(tabbn)))
+
+    overlap = PS_stellar_gas/(norm_gas * norm_stellar)
+
+    return overlap
 
 end

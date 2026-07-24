@@ -43,6 +43,7 @@ function parse_log_file(filename::String)
     tab_f_disk = Float64[]
     tab_re_omega = Float64[]
     tab_im_omega = Float64[]
+    tab_overlap = Float64[]
 
     current_f_star = nothing
     current_f_disk = nothing
@@ -51,6 +52,7 @@ function parse_log_file(filename::String)
     re_params = r"f_star=([0-9.eE+-]+)\s+f_disk=([0-9.eE+-]+)"
     re_mode   = r"Dominant mode\s*:\s*([0-9.eE+-]+)\s*\+\s*([0-9.eE+-]+)im"
     re_nomode = r"Dominant mode\s*:\s*No modes"
+    re_over   = r"Overlap value\s*:\s*([0-9.eE+-]+)"
 
     open(filename, "r") do io
         for rawline in eachline(io)
@@ -73,6 +75,9 @@ function parse_log_file(filename::String)
                     push!(tab_f_disk, current_f_disk)
                     push!(tab_re_omega, 0.0)
                     push!(tab_im_omega, 0.0)
+
+                    push!(tab_overlap, -2.0)
+
                 end
                 continue
             end
@@ -88,6 +93,16 @@ function parse_log_file(filename::String)
                     push!(tab_f_disk, current_f_disk)
                     push!(tab_re_omega, re)
                     push!(tab_im_omega, im)
+
+                    # --- OVERLAP ---
+                    mo = match(re_over, line)
+                    if mo !== nothing
+                        ov = parse(Float64, m.captures[1])
+                        push!(tab_overlap, ov)
+                    else 
+                        push!(tab_overlap, -2.0)
+                    end
+
                 end
                 continue
             end
@@ -108,6 +123,7 @@ function parse_log_file(filename::String)
     write(file, "tab_f_disk", tab_f_disk)
     write(file, "tab_re_omega", tab_re_omega)
     write(file, "tab_im_omega", tab_im_omega)
+    write(file, "tab_overlap", tab_overlap)
     write(file, "tab_unique_f_star", tab_unique_f_star)
     write(file, "tab_unique_f_disk", tab_unique_f_disk)
     close(file)
@@ -139,10 +155,26 @@ function parse_log_file(filename::String)
     namefile="../figs/map_omega/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/map_re_omega.pdf"
     savefig(plt2, namefile)
 
+    plt3 = contourf(tab_unique_f_star, tab_unique_f_disk, tab_overlap,
+                    xlabel=L"M_{\star}/M_{\mathrm{d}}",
+                    ylabel=L"M_{\mathrm{d}}/M_{\mathrm{tot}}",
+                    frame=:box, color=:viridis, 
+                    xlims=(0, 1), 
+                    ylims=(0, 1),
+                    title=L"\mathcal{Overlap} \ \mathfrak{O}",
+                    legend=true);
+
+    mkpath("../figs/map_overlap/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/")
+    namefile="../figs/map_overlap/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/map_overlap.pdf"
+    savefig(plt3, namefile)
+
     display(plt1)
     readline()
 
     display(plt2)
+    readline()
+
+    display(plt3)
     readline()
 
     return nothing

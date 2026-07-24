@@ -39,5 +39,5 @@ const pos_threadid = get_pos_threadid()
 println("Number of threads : $(Threads.nthreads())")
 
 
-generate_modes!()
-# compute_dominant_modes!()
+# generate_modes!()
+compute_dominant_modes!()

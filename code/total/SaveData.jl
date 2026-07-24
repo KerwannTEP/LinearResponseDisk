@@ -1,4 +1,4 @@
-function save_data_total!(omega::ComplexF64)
+function save_data_total!(omega::ComplexF64, overlap::Float64=-2.0)
 
     # Save as hf5 file all data
     mkpath("data/temp/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
@@ -32,6 +32,7 @@ function save_data_total!(omega::ComplexF64)
 
     # Modes
     write(file, "omega", omega)
+    write(file, "overlap", overlap) # Set to -2.0 by default (e.g., when there are no modes)
 
     close(file)
 
