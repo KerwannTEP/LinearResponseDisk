@@ -1,4 +1,5 @@
-function save_data_total!(omega::ComplexF64, overlap_rad::Float64=-2.0, overlap_ang::Float64=-2.0)
+function save_data_total!(omega::ComplexF64, overlap_rad::Float64=-2.0, overlap_ang::Float64=-2.0,
+                                             gas_arm_width::Float64=-2.0, stellar_arm_width::Float64=-2.0)
 
     # Save as hf5 file all data
     mkpath("data/temp/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
@@ -34,6 +35,8 @@ function save_data_total!(omega::ComplexF64, overlap_rad::Float64=-2.0, overlap_
     write(file, "omega", omega)
     write(file, "overlap_rad", overlap_rad) # Set to -2.0 by default (e.g., when there are no modes)
     write(file, "overlap_ang", overlap_ang) # Set to -2.0 by default (e.g., when there are no modes)
+    write(file, "gas_arm_width", gas_arm_width) # Set to -2.0 by default (e.g., when there are no modes)
+    write(file, "stellar_arm_width", stellar_arm_width) # Set to -2.0 by default (e.g., when there are no modes)
 
     close(file)
 

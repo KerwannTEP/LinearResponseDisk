@@ -49,7 +49,10 @@ function treat_data()
     tab_f_disk = zeros(Float64, nbpq) # Y
     tab_re_omega = zeros(Float64, nbpq)
     tab_im_omega = zeros(Float64, nbpq)
-    tab_overlap = zeros(Float64, nbpq)
+    tab_overlap_rad = zeros(Float64, nbpq)
+    tab_overlap_ang = zeros(Float64, nbpq)
+    tab_gas_arm_width = zeros(Float64, nbpq)
+    tab_stellar_arm_width = zeros(Float64, nbpq)
 
     for (i, namefile) in enumerate(list_files)
 
@@ -57,7 +60,10 @@ function treat_data()
         f_star = read(file, "f_star")
         f_disk = read(file, "f_disk")
         omega = read(file, "omega")
-        overlap = read(file, "overlap")
+        overlap_rad = read(file, "overlap_rad")
+        overlap_ang = read(file, "overlap_ang")
+        gas_arm_width = read(file, "gas_arm_width")
+        stellar_arm_width = read(file, "stellar_arm_width")
         close(file)
 
         # println((f_disk, f_star))
@@ -66,7 +72,10 @@ function treat_data()
         tab_f_disk[i] = f_disk
         tab_re_omega[i] = real(omega)
         tab_im_omega[i] = imag(omega)
-        tab_overlap[i] = overlap
+        tab_overlap_rad[i] = overlap_rad
+        tab_overlap_ang[i] = overlap_ang
+        tab_gas_arm_width[i] = gas_arm_width
+        tab_stellar_arm_width[i] = stellar_arm_width
 
     end
 
@@ -82,7 +91,10 @@ function treat_data()
     write(file, "tab_f_disk", tab_f_disk)
     write(file, "tab_re_omega", tab_re_omega)
     write(file, "tab_im_omega", tab_im_omega)
-    write(file, "tab_overlap", tab_overlap)
+    write(file, "tab_overlap_rad", tab_overlap_rad)
+    write(file, "tab_overlap_ang", tab_overlap_ang)
+    write(file, "tab_gas_arm_width", tab_gas_arm_width)
+    write(file, "tab_stellar_arm_width", tab_stellar_arm_width)
     write(file, "tab_unique_f_star", tab_unique_f_star)
     write(file, "tab_unique_f_disk", tab_unique_f_disk)
     close(file)
@@ -114,18 +126,57 @@ function treat_data()
     namefile="../figs/map_omega/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/map_re_omega.pdf"
     savefig(plt2, namefile)
 
-    plt3 = contourf(tab_unique_f_star, tab_unique_f_disk, tab_overlap,
+    plt3 = contourf(tab_unique_f_star, tab_unique_f_disk, tab_overlap_rad,
                     xlabel=L"M_{\star}/M_{\mathrm{d}}",
                     ylabel=L"M_{\mathrm{d}}/M_{\mathrm{tot}}",
                     frame=:box, color=:viridis, 
                     xlims=(0, 1), 
                     ylims=(0, 1),
-                    title=L"\mathcal{Overlap} \ \mathfrak{O}",
+                    title=L"\mathcal{Radial overlap} \ \mathcal{R}",
                     legend=true);
 
     mkpath("../figs/map_overlap/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/")
-    namefile="../figs/map_overlap/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/map_overlap.pdf"
+    namefile="../figs/map_overlap/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/map_overlap_rad.pdf"
     savefig(plt3, namefile)
+
+    plt4 = contourf(tab_unique_f_star, tab_unique_f_disk, tab_overlap_ang,
+                    xlabel=L"M_{\star}/M_{\mathrm{d}}",
+                    ylabel=L"M_{\mathrm{d}}/M_{\mathrm{tot}}",
+                    frame=:box, color=:viridis, 
+                    xlims=(0, 1), 
+                    ylims=(0, 1),
+                    title=L"\mathcal{Angular shift} \ \mathcal{A}",
+                    legend=true);
+
+    mkpath("../figs/map_overlap/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/")
+    namefile="../figs/map_overlap/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/map_overlap_ang.pdf"
+    savefig(plt4, namefile)
+
+    plt5 = contourf(tab_unique_f_star, tab_unique_f_disk, tab_gas_arm_width,
+                    xlabel=L"M_{\star}/M_{\mathrm{d}}",
+                    ylabel=L"M_{\mathrm{d}}/M_{\mathrm{tot}}",
+                    frame=:box, color=:viridis, 
+                    xlims=(0, 1), 
+                    ylims=(0, 1),
+                    title="Width of gas disk arms",
+                    legend=true);
+
+    mkpath("../figs/map_arm_width/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/")
+    namefile="../figs/map_arm_width/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/map_arm_width_gas.pdf"
+    savefig(plt5, namefile)
+
+    plt6 = contourf(tab_unique_f_star, tab_unique_f_disk, tab_stellar_arm_width,
+                    xlabel=L"M_{\star}/M_{\mathrm{d}}",
+                    ylabel=L"M_{\mathrm{d}}/M_{\mathrm{tot}}",
+                    frame=:box, color=:viridis, 
+                    xlims=(0, 1), 
+                    ylims=(0, 1),
+                    title="Width of stellar disk arms",
+                    legend=true);
+
+    mkpath("../figs/map_arm_width/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/")
+    namefile="../figs/map_arm_width/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/map_arm_width_stellar.pdf"
+    savefig(plt6, namefile)
 
     display(plt1)
     readline()
@@ -134,6 +185,15 @@ function treat_data()
     readline()
 
     display(plt3)
+    readline()
+
+    display(plt4)
+    readline()
+
+    display(plt5)
+    readline()
+
+    display(plt6)
     readline()
 
     return nothing

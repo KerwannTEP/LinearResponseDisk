@@ -207,6 +207,16 @@ function plot_shape_modes_total!(Lmax::Float64, nbx::Int64, nby::Int64,
         end
     end
 
+    # Angle between the location of the maxima of the modes 
+    index_gas = argmax(tabSigma_gas)
+    x_gas = tabxy[1, index_gas] 
+    y_gas = tabxy[2, index_gas] 
+    ang_gas_max = atan(y_gas, x_gas)
+
+    index_stellar = argmax(tabSigma_stellar)
+    x_stellar = tabxy[1, index_stellar] 
+    y_stellar = tabxy[2, index_stellar] 
+    ang_stellar_max = atan(y_stellar, x_stellar)
 
     # TODO 
     # ILR : m*Omega(R) - kappa = m*omega_p
@@ -224,6 +234,17 @@ function plot_shape_modes_total!(Lmax::Float64, nbx::Int64, nby::Int64,
                     color=:viridis,
                     title=L"\delta \Sigma_{m=2}^{\mathrm{gas}}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
 
+    scatter!(plt, [x_gas], [y_gas], 
+                    markercolor = :white,          # fill color
+                    markerstrokecolor = :black,    # border color
+                    markersize = 3,
+                    markerstrokewidth = 2,
+                    xlims=(xmin, xmax),
+                    ylims=(ymin, ymax),
+                    frame=:box,
+                    label="Extremum",
+                    legend=true)
+
     mkpath("data/figures/")
     savefig(plt, "data/figures/shape_mode_total_gas_re.pdf")
 
@@ -238,6 +259,17 @@ function plot_shape_modes_total!(Lmax::Float64, nbx::Int64, nby::Int64,
                     margin=0Plots.mm,
                     color=:viridis,
                     title=L"\delta \Sigma_{m=2}^{\mathrm{stellar}}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
+
+    scatter!(plt, [x_stellar], [y_stellar], 
+                    markercolor = :white,          # fill color
+                    markerstrokecolor = :black,    # border color
+                    markersize = 3,
+                    markerstrokewidth = 2,
+                    xlims=(xmin, xmax),
+                    ylims=(ymin, ymax),
+                    frame=:box,
+                    label="Extremum",
+                    legend=true)
 
     mkpath("data/figures/")
     savefig(plt, "data/figures/shape_mode_total_stars_re.pdf")
@@ -277,6 +309,161 @@ function plot_shape_modes_total!(Lmax::Float64, nbx::Int64, nby::Int64,
 
     # Save mode shape
     save_mode_shape_total!(collect(tabx), collect(taby), tabxy, tabSigma_gas, tabSigma_stellar)
+
+    return ang_gas_max, ang_stellar_max
+
+end
+
+
+function plot_shape_radial_modes_total!(Rmin::Float64, Rmax::Float64, nbR::Int64, 
+                            ang_gas_max::Float64, ang_stellar_max::Float64,
+                            omega::ComplexF64, model::ModelGas,
+                            tables_basis::TableBasis, matrix_arrays::MatrixArrays,
+                            FHT::FiniteHilbertTransform.AbstractFHT,
+                            tabaHcoef::Array{Float64,4},
+                            tabωminωmax::Matrix{Float64},
+                            params::LinearResponse.LinearParameters)
+
+    params_basis = tables_basis.params
+
+
+    tab_R_plot = collect(range(Rmin, Rmax, length=nbR))
+
+    tabSigma_gas = zeros(Float64, nbR)
+    tabSigma_stellar = zeros(Float64, nbR)
+
+    tables_basis_plot = TableBasis(params_basis, m, nmax, nbR,
+                                zeros(Float64, nbR),
+                                zeros(Float64, nbR),
+                                zeros(Float64, nmax+1, nbR),
+                                zeros(Float64, nmax+1, nbR),
+                                zeros(Float64, nmax+1, nbR),
+                                zeros(Float64, nmax+1, nbR),
+                                zeros(Float64, nmax+1, nbR),
+                                zeros(Float64, nmax+1, nbR))
+
+    @time fill_tables!(tables_basis_plot, tab_R_plot)
+    
+
+    tab_Dnm_plot = tables_basis_plot.tab_Dnm
+   
+
+    println("--------------------------------")
+    tabanbn = find_eigenmode(omega, nbasis, model, tables_basis, matrix_arrays, FHT,
+                            tabaHcoef, tabωminωmax, params) 
+
+    taban = tabanbn[1:nbasis]
+    tabbn = tabanbn[nbasis+1:2*nbasis]
+    
+
+    for iR=1:nbR 
+
+        Sigma_gas = 0.0
+        Sigma_stellar = 0.0
+
+        for n=0:nmax
+            Dnl = tab_Dnm_plot[n+1, iR]
+            Sigma_gas += taban[n+1] * Dnl * exp(1im * m * ang_gas_max)
+            Sigma_stellar += tabbn[n+1] * Dnl * exp(1im * m * ang_stellar_max)
+
+        end
+        tabSigma_gas[iR] = real(Sigma_gas)
+        tabSigma_stellar[iR] = real(Sigma_stellar)
+
+    end
+
+
+
+    index_gas_max = argmax(tabSigma_gas)
+    Sigma_gas_max = tabSigma_gas[index_gas_max]
+    frac = 0.0
+
+    # Find left bound for gas disk
+    iR = index_gas_max
+    while (true)
+        Sigma_gas = tabSigma_gas[iR]
+        if (Sigma_gas <= frac * Sigma_gas_max)
+            break
+        end
+        iR -= 1
+    end
+    R_gas_left = tab_R_plot[iR]
+
+    # Find right bound for gas disk
+    iR = index_gas_max
+    while (true)
+        Sigma_gas = tabSigma_gas[iR]
+        if (Sigma_gas <= frac * Sigma_gas_max)
+            break
+        end
+        iR += 1
+    end
+    R_gas_right = tab_R_plot[iR]
+    gas_arm_width = R_gas_right - R_gas_left
+
+
+
+    index_stellar_max = argmax(tabSigma_stellar)
+    Sigma_stellar_max = tabSigma_stellar[index_stellar_max]
+
+    # Find left bound for stellar disk
+    iR = index_stellar_max
+    while (true)
+        Sigma_stellar = tabSigma_stellar[iR]
+        if (Sigma_stellar <= frac * Sigma_stellar_max)
+            break
+        end
+        iR -= 1
+    end
+    R_stellar_left = tab_R_plot[iR]
+
+    # Find right bound for stellar disk
+    iR = index_stellar_max
+    while (true)
+        Sigma_stellar = tabSigma_stellar[iR]
+        if (Sigma_stellar <= frac * Sigma_stellar_max)
+            break
+        end
+        iR += 1
+    end
+    R_stellar_right = tab_R_plot[iR]
+    stellar_arm_width = R_stellar_right - R_stellar_left
+
+    
+    println("Width of gas-mode arms at maximum     : $(gas_arm_width)")
+    println("Width of stellar-mode arms at maximum : $(stellar_arm_width)")
+
+
+
+    plt = plot(tab_R_plot, tabSigma_gas,
+                xlims=(Rmin, Rmax),
+                label=false,
+                xlabel=L"R", ylabel=L"\delta \Sigma_{\max}", 
+                frame=:box,
+                # margin=0Plots.mm,
+                color=:viridis,
+                title="Radial profile for the gas disk")
+
+    mkpath("data/figures/")
+    savefig(plt, "data/figures/shape_radial_mode_total_gas.pdf")
+
+    display(plt)
+    readline()
+
+    plt = plot(tab_R_plot, tabSigma_stellar,
+                xlims=(Rmin, Rmax),
+                label=false,
+                xlabel=L"R", ylabel=L"\delta \Sigma_{\max}", 
+                frame=:box,
+                # margin=0Plots.mm,
+                color=:viridis,
+                title="Radial profile for the stellar disk")
+
+    mkpath("data/figures/")
+    savefig(plt, "data/figures/shape_radial_mode_total_stellar.pdf")
+
+    display(plt)
+    readline()
 
     return nothing
 
@@ -331,5 +518,207 @@ function compute_overlap(omega::ComplexF64, model::ModelGas,
         return overlap_rad, overlap_ang
 
     end
+
+end
+
+function compute_arm_width_modes_total!(Lmax::Float64, nbx::Int64, nby::Int64, 
+                            Rmin::Float64, Rmax::Float64, nbR::Int64, 
+                            omega::ComplexF64, model::ModelGas,
+                            tables_basis::TableBasis, matrix_arrays::MatrixArrays,
+                            FHT::FiniteHilbertTransform.AbstractFHT,
+                            tabaHcoef::Array{Float64,4},
+                            tabωminωmax::Matrix{Float64},
+                            params::LinearResponse.LinearParameters)
+
+    params_basis = tables_basis.params
+
+    xmin = -Lmax 
+    xmax = Lmax 
+    ymin = -Lmax 
+    ymax = Lmax
+
+    nbxy = nbx * nby
+
+    tabx = range(xmin, xmax, length=nbx)
+    taby = range(ymin, ymax, length=nby)
+
+    tabxy = zeros(Float64, 2, nbxy)
+    tabSigma_gas = zeros(Float64, nbxy)
+    tabSigma_stellar = zeros(Float64, nbxy)
+
+    tab_R_plot = zeros(Float64, nbxy)
+    index = 1
+    for iy=1:nby 
+        y = taby[iy]
+        for ix=1:nbx 
+            x = tabx[ix]
+            R = sqrt(x^2 + y^2)
+            tab_R_plot[index] = R
+            index += 1
+        end
+    end
+
+
+    tables_basis_plot = TableBasis(params_basis, m, nmax, nbxy,
+                                zeros(Float64, nbxy),
+                                zeros(Float64, nbxy),
+                                zeros(Float64, nmax+1, nbxy),
+                                zeros(Float64, nmax+1, nbxy),
+                                zeros(Float64, nmax+1, nbxy),
+                                zeros(Float64, nmax+1, nbxy),
+                                zeros(Float64, nmax+1, nbxy),
+                                zeros(Float64, nmax+1, nbxy))
+
+    fill_tables!(tables_basis_plot, tab_R_plot)
+    
+
+    tab_Dnm_plot = tables_basis_plot.tab_Dnm
+   
+
+    println("--------------------------------")
+    tabanbn = find_eigenmode(omega, nbasis, model, tables_basis, matrix_arrays, FHT,
+                            tabaHcoef, tabωminωmax, params) 
+
+    taban = tabanbn[1:nbasis]
+    tabbn = tabanbn[nbasis+1:2*nbasis]
+ 
+
+    index = 1
+    for iy=1:nby 
+        y = taby[iy]
+        for ix=1:nbx 
+            x = tabx[ix]
+            tabxy[1, index] = x
+            tabxy[2, index] = y
+            theta = atan(y, x)
+            Sigma_gas = 0.0
+            Sigma_stellar = 0.0
+
+            for n=0:nmax
+                Dnl = tab_Dnm_plot[n+1, index]
+                Sigma_gas += taban[n+1] * Dnl * exp(1im * m * theta)
+                Sigma_stellar += tabbn[n+1] * Dnl * exp(1im * m * theta)
+
+            end
+            tabSigma_gas[index] = real(Sigma_gas)
+            tabSigma_stellar[index] = real(Sigma_stellar)
+
+            index += 1
+        end
+    end
+
+    # Angle between the location of the maxima of the modes 
+    index_gas = argmax(tabSigma_gas)
+    x_gas = tabxy[1, index_gas] 
+    y_gas = tabxy[2, index_gas] 
+    ang_gas_max = atan(y_gas, x_gas)
+
+    index_stellar = argmax(tabSigma_stellar)
+    x_stellar = tabxy[1, index_stellar] 
+    y_stellar = tabxy[2, index_stellar] 
+    ang_stellar_max = atan(y_stellar, x_stellar)
+
+
+    # # Save mode shape
+    # save_mode_shape_total!(collect(tabx), collect(taby), tabxy, tabSigma_gas, tabSigma_stellar)
+
+
+    tab_R_plot = collect(range(Rmin, Rmax, length=nbR))
+
+    tabSigma_gas = zeros(Float64, nbR)
+    tabSigma_stellar = zeros(Float64, nbR)
+
+    tables_basis_plot = TableBasis(params_basis, m, nmax, nbR,
+                                zeros(Float64, nbR),
+                                zeros(Float64, nbR),
+                                zeros(Float64, nmax+1, nbR),
+                                zeros(Float64, nmax+1, nbR),
+                                zeros(Float64, nmax+1, nbR),
+                                zeros(Float64, nmax+1, nbR),
+                                zeros(Float64, nmax+1, nbR),
+                                zeros(Float64, nmax+1, nbR))
+
+    fill_tables!(tables_basis_plot, tab_R_plot)
+    
+
+    tab_Dnm_plot = tables_basis_plot.tab_Dnm
+   
+
+    for iR=1:nbR 
+
+        Sigma_gas = 0.0
+        Sigma_stellar = 0.0
+
+        for n=0:nmax
+            Dnl = tab_Dnm_plot[n+1, iR]
+            Sigma_gas += taban[n+1] * Dnl * exp(1im * m * ang_gas_max)
+            Sigma_stellar += tabbn[n+1] * Dnl * exp(1im * m * ang_stellar_max)
+
+        end
+        tabSigma_gas[iR] = real(Sigma_gas)
+        tabSigma_stellar[iR] = real(Sigma_stellar)
+
+    end
+
+
+
+    index_gas_max = argmax(tabSigma_gas)
+    Sigma_gas_max = tabSigma_gas[index_gas_max]
+    frac = 0.0
+
+    # Find left bound for gas disk
+    iR = index_gas_max
+    while (true)
+        Sigma_gas = tabSigma_gas[iR]
+        if (Sigma_gas <= frac * Sigma_gas_max)
+            break
+        end
+        iR -= 1
+    end
+    R_gas_left = tab_R_plot[iR]
+
+    # Find right bound for gas disk
+    iR = index_gas_max
+    while (true)
+        Sigma_gas = tabSigma_gas[iR]
+        if (Sigma_gas <= frac * Sigma_gas_max)
+            break
+        end
+        iR += 1
+    end
+    R_gas_right = tab_R_plot[iR]
+    gas_arm_width = R_gas_right - R_gas_left
+
+    index_stellar_max = argmax(tabSigma_stellar)
+    Sigma_stellar_max = tabSigma_stellar[index_stellar_max]
+
+    # Find left bound for stellar disk
+    iR = index_stellar_max
+    while (true)
+        Sigma_stellar = tabSigma_stellar[iR]
+        if (Sigma_stellar <= frac * Sigma_stellar_max)
+            break
+        end
+        iR -= 1
+    end
+    R_stellar_left = tab_R_plot[iR]
+
+    # Find right bound for stellar disk
+    iR = index_stellar_max
+    while (true)
+        Sigma_stellar = tabSigma_stellar[iR]
+        if (Sigma_stellar <= frac * Sigma_stellar_max)
+            break
+        end
+        iR += 1
+    end
+    R_stellar_right = tab_R_plot[iR]
+    stellar_arm_width = R_stellar_right - R_stellar_left
+
+    
+    println("Width of gas-mode arms at maximum     : $(gas_arm_width)")
+    println("Width of stellar-mode arms at maximum : $(stellar_arm_width)")
+
+    return gas_arm_width, stellar_arm_width
 
 end

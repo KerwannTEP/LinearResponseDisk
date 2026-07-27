@@ -43,7 +43,10 @@ function parse_log_file(filename::String)
     tab_f_disk = Float64[]
     tab_re_omega = Float64[]
     tab_im_omega = Float64[]
-    tab_overlap = Float64[]
+    tab_overlap_rad = Float64[]
+    tab_overlap_ang = Float64[]
+    tab_gas_arm_width = Float64[]
+    tab_stellar_arm_width = Float64[]
 
     current_f_star = nothing
     current_f_disk = nothing
@@ -52,7 +55,10 @@ function parse_log_file(filename::String)
     re_params = r"f_star=([0-9.eE+-]+)\s+f_disk=([0-9.eE+-]+)"
     re_mode   = r"Dominant mode\s*:\s*([0-9.eE+-]+)\s*\+\s*([0-9.eE+-]+)im"
     re_nomode = r"Dominant mode\s*:\s*No modes"
-    re_over   = r"Overlap value\s*:\s*([0-9.eE+-]+)"
+    re_ov_rad = r"Radial  overlap value\s*:\s*([0-9.eE+-]+)"
+    re_ov_ang = r"Angular overlap value\s*:\s*([0-9.eE+-]+)"
+    re_wd_gas = r"Width of gas-mode arms at maximum\s*:\s*([0-9.eE+-]+)"
+    re_wd_sta = r"Width of stellar-mode arms at maximum\s*:\s*([0-9.eE+-]+)"
 
     open(filename, "r") do io
         for rawline in eachline(io)
@@ -76,7 +82,10 @@ function parse_log_file(filename::String)
                     push!(tab_re_omega, 0.0)
                     push!(tab_im_omega, 0.0)
 
-                    push!(tab_overlap, -2.0)
+                    push!(tab_overlap_rad, -2.0)
+                    push!(tab_overlap_ang, -2.0)
+                    push!(tab_gas_arm_width, -2.0)
+                    push!(tab_stellar_arm_width, -2.0)
 
                 end
                 continue
@@ -94,13 +103,40 @@ function parse_log_file(filename::String)
                     push!(tab_re_omega, re)
                     push!(tab_im_omega, im)
 
-                    # --- OVERLAP ---
-                    mo = match(re_over, line)
+                    # --- RADIAL OVERLAP ---
+                    mo = match(re_ov_rad, line)
                     if mo !== nothing
-                        ov = parse(Float64, m.captures[1])
-                        push!(tab_overlap, ov)
+                        ov = parse(Float64, mo.captures[1])
+                        push!(tab_overlap_rad, ov)
                     else 
-                        push!(tab_overlap, -2.0)
+                        push!(tab_overlap_rad, -2.0)
+                    end
+
+                    # --- ANGULAR OVERLAP ---
+                    mo = match(re_ov_ang, line)
+                    if mo !== nothing
+                        ov = parse(Float64, mo.captures[1])
+                        push!(tab_overlap_ang, ov)
+                    else 
+                        push!(tab_overlap_ang, -2.0)
+                    end
+
+                    # --- WIDTH GAS ---
+                    mw = match(re_wd_gas, line)
+                    if mw !== nothing
+                        wd = parse(Float64, mw.captures[1])
+                        push!(tab_gas_arm_width, wd)
+                    else 
+                        push!(tab_gas_arm_width, -2.0)
+                    end
+
+                    # --- WIDTH STELLAR ---
+                    mw = match(re_wd_sta, line)
+                    if mw !== nothing
+                        wd = parse(Float64, mw.captures[1])
+                        push!(tab_stellar_arm_width, wd)
+                    else 
+                        push!(tab_stellar_arm_width, -2.0)
                     end
 
                 end
@@ -123,7 +159,10 @@ function parse_log_file(filename::String)
     write(file, "tab_f_disk", tab_f_disk)
     write(file, "tab_re_omega", tab_re_omega)
     write(file, "tab_im_omega", tab_im_omega)
-    write(file, "tab_overlap", tab_overlap)
+    write(file, "tab_overlap_rad", tab_overlap_rad)
+    write(file, "tab_overlap_ang", tab_overlap_ang)
+    write(file, "tab_gas_arm_width", tab_gas_arm_width)
+    write(file, "tab_stellar_arm_width", tab_stellar_arm_width)
     write(file, "tab_unique_f_star", tab_unique_f_star)
     write(file, "tab_unique_f_disk", tab_unique_f_disk)
     close(file)
@@ -168,6 +207,45 @@ function parse_log_file(filename::String)
     namefile="../figs/map_overlap/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/map_overlap.pdf"
     savefig(plt3, namefile)
 
+    plt4 = contourf(tab_unique_f_star, tab_unique_f_disk, tab_overlap_ang,
+                    xlabel=L"M_{\star}/M_{\mathrm{d}}",
+                    ylabel=L"M_{\mathrm{d}}/M_{\mathrm{tot}}",
+                    frame=:box, color=:viridis, 
+                    xlims=(0, 1), 
+                    ylims=(0, 1),
+                    title=L"\mathcal{Angular shift} \ \mathcal{A}",
+                    legend=true);
+
+    mkpath("../figs/map_overlap/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/")
+    namefile="../figs/map_overlap/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/map_overlap_ang.pdf"
+    savefig(plt4, namefile)
+
+    plt5 = contourf(tab_unique_f_star, tab_unique_f_disk, tab_gas_arm_width,
+                    xlabel=L"M_{\star}/M_{\mathrm{d}}",
+                    ylabel=L"M_{\mathrm{d}}/M_{\mathrm{tot}}",
+                    frame=:box, color=:viridis, 
+                    xlims=(0, 1), 
+                    ylims=(0, 1),
+                    title="Width of gas disk arms",
+                    legend=true);
+
+    mkpath("../figs/map_arm_width/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/")
+    namefile="../figs/map_arm_width/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/map_arm_width_gas.pdf"
+    savefig(plt5, namefile)
+
+    plt6 = contourf(tab_unique_f_star, tab_unique_f_disk, tab_stellar_arm_width,
+                    xlabel=L"M_{\star}/M_{\mathrm{d}}",
+                    ylabel=L"M_{\mathrm{d}}/M_{\mathrm{tot}}",
+                    frame=:box, color=:viridis, 
+                    xlims=(0, 1), 
+                    ylims=(0, 1),
+                    title="Width of stellar disk arms",
+                    legend=true);
+
+    mkpath("../figs/map_arm_width/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/")
+    namefile="../figs/map_arm_width/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/map_arm_width_stellar.pdf"
+    savefig(plt6, namefile)
+
     display(plt1)
     readline()
 
@@ -175,6 +253,15 @@ function parse_log_file(filename::String)
     readline()
 
     display(plt3)
+    readline()
+
+    display(plt4)
+    readline()
+
+    display(plt5)
+    readline()
+
+    display(plt6)
     readline()
 
     return nothing
