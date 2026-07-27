@@ -17,6 +17,7 @@ function save_data_stellar!(omega::ComplexF64)
 
     # Stellar parameters
     write(file, "f_star", 1.0)
+    write(file, "alphaM", alphaM)
     write(file, "n1max", n1max)
     write(file, "Ku", Ku)
     write(file, "Kv", Kv)

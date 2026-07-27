@@ -183,7 +183,11 @@ function compute_dominant_modes!()
         compute_dominant_modes_gas!()
 
     elseif (HAS_STARS && !HAS_GAS) # Stars and no gas
-        compute_dominant_modes_stellar!()
+        if (alphaM == 0.0)
+            compute_dominant_modes_stellar!()
+        else
+            compute_dominant_modes_stellar_rotation!()
+        end
 
     else # Stars and gas
 

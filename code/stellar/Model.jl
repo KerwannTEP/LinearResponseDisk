@@ -92,12 +92,9 @@ function stellar_model_setup_odd()
     ##############################
     # Model Potential
     ##############################
-
-    # modelname = "Toomre"
-    # model = OrbitalElements.NumericalToomre(G=G, M=M, bc=bc)
     
-    modelname = "ToomreAnalytic_odd"
-    model = OrbitalElements.SemiAnalyticToomre(G=G, M=Mtot, bc=ac)
+    modelname = "Toomre_odd"
+    model = OrbitalElements.NumericalToomre(G=G, M=Mtot, bc=ac)
 
     ##############################
     # Outputs directories
