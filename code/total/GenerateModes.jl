@@ -277,14 +277,22 @@ function compute_dominant_modes!()
         else
             println("Dominant mode : $(omega_dominant)")
 
-            overlap = compute_overlap(omega_dominant, model_gas,
+            overlap_rad, overlap_ang = compute_overlap(omega_dominant, model_gas,
                         tables_basis, matrix_arrays, FHT_even,
                         tabaHcoef_even, tabωminωmax_even,  params_even)
 
-            println("Overlap value : $(overlap)")
-            println("Overlap angle : $(acos(overlap)/m*180/pi) °")
+            println("Radial  overlap value : $(overlap_rad)")
+            println("Angular overlap value : $(overlap_ang)")
 
-            save_data_total!(omega_dominant, overlap)
+            if (m != 0)
+                angle_shift = acos(overlap_ang)/m
+                println("Angular overlap angle : $(angle_shift*180/pi) °")
+            else # m = 0
+                angle_shift = 0.0
+                println("Angular overlap angle : $(angle_shift*180/pi) °")
+            end
+
+            save_data_total!(omega_dominant, overlap_rad, overlap_ang)
         end
 
         println("--------------------------------")

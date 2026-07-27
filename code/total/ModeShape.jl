@@ -75,8 +75,12 @@ function plot_shape_modes_total!(Lmax::Float64, nbx::Int64, nby::Int64,
 
     tabx = range(xmin, xmax, length=nbx)
     taby = range(ymin, ymax, length=nby)
+
+    tabxy = zeros(Float64, 2, nbxy)
     tabSigma_gas = zeros(Float64, nbxy)
     tabSigma_stellar = zeros(Float64, nbxy)
+    tabSigma_stellar_shifted_p = zeros(Float64, nbxy)
+    tabSigma_stellar_shifted_m = zeros(Float64, nbxy)
 
     tab_R_plot = zeros(Float64, nbxy)
     index = 1
@@ -118,6 +122,60 @@ function plot_shape_modes_total!(Lmax::Float64, nbx::Int64, nby::Int64,
     display(taban)
     println("Eigenvector for the stellar mode:")
     display(tabbn)
+
+    println("--------------------------------")
+
+    # <rho_star, rho_gas> = sum_n b_n a_n^{*}
+    if (m != 0)
+
+        PS_stellar_gas = real(sum(tabbn .* conj.(taban)))
+        norm_gas = sqrt(sum(abs2.(taban)))
+        norm_stellar = sqrt(sum(abs2.(tabbn)))
+
+        overlap = PS_stellar_gas/(norm_gas * norm_stellar)
+        angle_shift = acos(overlap)/m
+        println("Overlap value : $(overlap)")
+        println("Overlap angle : $(angle_shift*180/pi) °")
+
+        # Radial overlap
+        num_rad = sum(abs.(taban) .* abs.(tabbn))
+        overlap_rad = num_rad / (norm_gas * norm_stellar)
+        println("Radial overlap value  : $(overlap_rad)")
+
+        # Angular overlap
+        num_ang = sum(abs.(taban) .* abs.(tabbn) .* cos.(angle.(taban .* conj.(tabbn))))
+        overlap_ang = num_ang / num_rad
+        angle_shift = acos(overlap_ang)/m
+        println("Angular overlap value : $(overlap_ang)")
+        println("Angular overlap angle : $(angle_shift*180/pi) °")
+
+    else # m = 0
+
+        PS_stellar_gas = sum(real.(tabbn) .* real.(taban))
+        norm_gas = sqrt(sum(abs2.(real.(taban))))
+        norm_stellar = sqrt(sum(abs2.(real.(tabbn))))
+
+        overlap = PS_stellar_gas/(norm_gas * norm_stellar)
+        angle_shift = 0.0 #acos(overlap)/m
+        println("Overlap value : $(overlap)")
+        println("Overlap angle : $(angle_shift*180/pi) °")
+
+        # Radial overlap
+        num_rad = sum(abs.(real.(taban)) .* abs.(real.(tabbn)))
+        overlap_rad = num_rad / (norm_gas * norm_stellar)
+        println("Radial overlap value  : $(overlap_rad)")
+
+        # Angular overlap
+        # num_ang = sum(abs.(real.(taban)) .* abs.(real.(tabbn)) .* cos.(angle.(real.(taban) .* conj.(real.(tabbn)))))
+        num_ang = sum(real.(taban) .* real.(tabbn))
+        overlap_ang = num_ang / num_rad
+        angle_shift = 0.0 #acos(overlap_ang)/m
+        println("Angular overlap value : $(overlap_ang)")
+        println("Angular overlap angle : $(angle_shift*180/pi) °")
+
+    end
+
+    println("--------------------------------")
     
 
     index = 1
@@ -125,43 +183,37 @@ function plot_shape_modes_total!(Lmax::Float64, nbx::Int64, nby::Int64,
         y = taby[iy]
         for ix=1:nbx 
             x = tabx[ix]
+            tabxy[1, index] = x
+            tabxy[2, index] = y
             theta = atan(y, x)
             Sigma_gas = 0.0
             Sigma_stellar = 0.0
+            Sigma_stellar_shifted_p = 0.0
+            Sigma_stellar_shifted_m = 0.0
             for n=0:nmax
                 Dnl = tab_Dnm_plot[n+1, index]
                 Sigma_gas += taban[n+1] * Dnl * exp(1im * m * theta)
                 Sigma_stellar += tabbn[n+1] * Dnl * exp(1im * m * theta)
+                Sigma_stellar_shifted_p += tabbn[n+1] * Dnl * exp(1im * m * (theta - angle_shift))
+                Sigma_stellar_shifted_m += tabbn[n+1] * Dnl * exp(1im * m * (theta + angle_shift))
 
             end
             tabSigma_gas[index] = real(Sigma_gas)
             tabSigma_stellar[index] = real(Sigma_stellar)
+            tabSigma_stellar_shifted_p[index] = real(Sigma_stellar_shifted_p)
+            tabSigma_stellar_shifted_m[index] = real(Sigma_stellar_shifted_m)
 
             index += 1
         end
     end
 
-    # <rho_star, rho_gas> = sum_n b_n a_n^{*}
-    PS_stellar_gas = sum(tabbn .* conj.(taban))
-    norm_gas = sqrt(sum(abs2.(taban)))
-    norm_stellar = sqrt(sum(abs2.(tabbn)))
-
-    ratio = PS_stellar_gas/(norm_gas * norm_stellar)
-    println("<rho_star, rho_gas> [normalized] = $(ratio)")
-
-    # Ratio =  <rho_star, rho_gas>/(|rho_star| |rho_gas|) 
-    # Ratio_R = <Re[rho_star], Re[rho_gas]>/(|Re[rho_star]| |Re[rho_gas]|)
-
-    # Ratio_R = Re[Ratio]
-    println("Angle stellar/gas = $(acos(real(ratio))*180/pi) °")
-
-    # println("Gas/Stars of mode : ", sqrt(sumaSq/sumbSq))
 
     # TODO 
-    # ILR : m*Omega(R) - kappa = m*Re(omega)
-    # OLR : m*Omega(R) + kappa = m*Re(omega)
+    # ILR : m*Omega(R) - kappa = m*omega_p
+    # OLR : m*Omega(R) + kappa = m*omega_p 
+    # Where Re(omega) = m*omega_p
 
-    θ = range(0, 2π, length=300)
+    # θ = range(0, 2π, length=300)
 
     plt = contourf(tabx, taby, tabSigma_gas, 
                     xlims=(xmin, xmax),
@@ -170,15 +222,7 @@ function plot_shape_modes_total!(Lmax::Float64, nbx::Int64, nby::Int64,
                     aspect_ratio=1,
                     margin=0Plots.mm,
                     color=:viridis,
-                    title=L"\mathrm{Re} \ \delta \Sigma_{m=2}^{\mathrm{gas}}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
-
-    # plot!(plt,
-    #         R_C .* cos.(θ),
-    #         R_C .* sin.(θ);
-    #         color = :red,
-    #         lw = 1,
-    #         style=:dash,
-    #         label = "Corotation")
+                    title=L"\delta \Sigma_{m=2}^{\mathrm{gas}}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
 
     mkpath("data/figures/")
     savefig(plt, "data/figures/shape_mode_total_gas_re.pdf")
@@ -193,15 +237,7 @@ function plot_shape_modes_total!(Lmax::Float64, nbx::Int64, nby::Int64,
                     aspect_ratio=1,
                     margin=0Plots.mm,
                     color=:viridis,
-                    title=L"\mathrm{Re} \ \delta \Sigma_{m=2}^{\mathrm{stellar}}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
-
-    # plot!(plt,
-    #         R_C .* cos.(θ),
-    #         R_C .* sin.(θ);
-    #         color = :red,
-    #         lw = 1,
-    #         style=:dash,
-    #         label = "Corotation")
+                    title=L"\delta \Sigma_{m=2}^{\mathrm{stellar}}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
 
     mkpath("data/figures/")
     savefig(plt, "data/figures/shape_mode_total_stars_re.pdf")
@@ -209,35 +245,38 @@ function plot_shape_modes_total!(Lmax::Float64, nbx::Int64, nby::Int64,
     display(plt)
     readline()
 
+    plt = contourf(tabx, taby, tabSigma_stellar_shifted_p, 
+                    xlims=(xmin, xmax),
+                    ylims=(ymin, ymax),
+                    xlabel=L"x", ylabel=L"y", 
+                    aspect_ratio=1,
+                    margin=0Plots.mm,
+                    color=:viridis,
+                    title=L"\mathrm{Shifted} \ \delta \Sigma_{m=2}^{\mathrm{stellar}}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
 
-    # # Both on the same figure
+    mkpath("data/figures/")
+    savefig(plt, "data/figures/shape_mode_total_stars_shifted_p_re.pdf")
 
-    # plt = contour(tabx, taby, tabSigma_gas[:, 1], 
-    #                 xlims=(xmin, xmax),
-    #                 ylims=(ymin, ymax),
-    #                 xlabel=L"x", ylabel=L"y", 
-    #                 aspect_ratio=1,
-    #                 margin=0Plots.mm,
-    #                 levels=5,
-    #                 color=:red,
-    #                 label="Gas",
-    #                 title=L"\mathrm{Re} \ \delta \Sigma_{m=2}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
+    display(plt)
+    readline()
 
-    # contour!(plt, tabx, taby, tabSigma_stellar[:, 1], 
-    #                 xlims=(xmin, xmax),
-    #                 ylims=(ymin, ymax),
-    #                 xlabel=L"x", ylabel=L"y", 
-    #                 aspect_ratio=1,
-    #                 margin=0Plots.mm,
-    #                 levels=5,
-    #                 color=:blue,
-    #                 label="Stellar")
+    plt = contourf(tabx, taby, tabSigma_stellar_shifted_m, 
+                    xlims=(xmin, xmax),
+                    ylims=(ymin, ymax),
+                    xlabel=L"x", ylabel=L"y", 
+                    aspect_ratio=1,
+                    margin=0Plots.mm,
+                    color=:viridis,
+                    title=L"\mathrm{Antishifted} \ \delta \Sigma_{m=2}^{\mathrm{stellar}}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
 
-    # mkpath("data/figures/")
-    # savefig(plt, "data/figures/shape_mode_total_gas_stars_re_superimposed.pdf")
+    mkpath("data/figures/")
+    savefig(plt, "data/figures/shape_mode_total_stars_shifted_m_re.pdf")
 
-    # display(plt)
-    # readline()
+    display(plt)
+    readline()
+
+    # Save mode shape
+    save_mode_shape_total!(collect(tabx), collect(taby), tabxy, tabSigma_gas, tabSigma_stellar)
 
     return nothing
 
@@ -261,13 +300,36 @@ function compute_overlap(omega::ComplexF64, model::ModelGas,
     taban = tabanbn[1:nbasis]
     tabbn = tabanbn[nbasis+1:2*nbasis]
 
-    # <rho_star, rho_gas> = sum_n b_n a_n^{*}
-    PS_stellar_gas = real(sum(taban .* conj.(tabbn)))
-    norm_gas = sqrt(sum(abs2.(taban)))
-    norm_stellar = sqrt(sum(abs2.(tabbn)))
+    if (m != 0)
 
-    overlap = PS_stellar_gas/(norm_gas * norm_stellar)
+        norm_gas = sqrt(sum(abs2.(taban)))
+        norm_stellar = sqrt(sum(abs2.(tabbn)))
 
-    return overlap
+        # Radial overlap
+        num_rad = sum(abs.(taban) .* abs.(tabbn))
+        overlap_rad = num_rad / (norm_gas * norm_stellar)
+
+        # Angular overlap
+        num_ang = sum(abs.(taban) .* abs.(tabbn) .* cos.(angle.(taban .* conj.(tabbn))))
+        overlap_ang = num_ang / num_rad
+
+        return overlap_rad, overlap_ang
+
+    else # m = 0
+
+        norm_gas = sqrt(sum(abs2.(real.(taban))))
+        norm_stellar = sqrt(sum(abs2.(real.(tabbn))))
+
+        # Radial overlap
+        num_rad = sum(abs.(real.(taban)) .* abs.(real.(tabbn)))
+        overlap_rad = num_rad / (norm_gas * norm_stellar)
+
+        # Angular overlap
+        num_ang = sum(real.(taban) .* real.(tabbn))
+        overlap_ang = num_ang / num_rad
+
+        return overlap_rad, overlap_ang
+
+    end
 
 end
