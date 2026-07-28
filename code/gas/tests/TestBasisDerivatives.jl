@@ -50,43 +50,43 @@ function main()
     l = 2
     n = 3
 
-    eps = 0.0001
+    epsr = 0.0001
     R = 0.5
 
     dUnldR_th = basis._d_Unl_dR(R, n, l, params_basis)
-    Unl_p = basis._Unl(R+eps, n, l, params_basis)
-    Unl_m = basis._Unl(R-eps, n, l, params_basis)
-    dUnldR_num = (Unl_p - Unl_m)/(2*eps)
+    Unl_p = basis._Unl(R+epsr, n, l, params_basis)
+    Unl_m = basis._Unl(R-epsr, n, l, params_basis)
+    dUnldR_num = (Unl_p - Unl_m)/(2*epsr)
     println("----------------------------")
     println("dUnl/dR [th]  = ", dUnldR_th)
     println("dUnl/dR [num] = ", dUnldR_num)
 
     # println("dphi/dR [th]  = ", _d_phi_dx_CB72(R/b, n, l))
-    # println("dphi/dR [num] = ", (_phi_CB72(R/b+eps,n,l)-_phi_CB72(R/b-eps,n,l))/(2*eps))
+    # println("dphi/dR [num] = ", (_phi_CB72(R/b+epsr,n,l)-_phi_CB72(R/b-epsr,n,l))/(2*epsr))
 
     dDnldR_th = basis._d_Dnl_dR(R, n, l, params_basis)
-    Dnl_p = basis._Dnl(R+eps, n, l, params_basis)
-    Dnl_m = basis._Dnl(R-eps, n, l, params_basis)
-    dDnldR_num = (Dnl_p - Dnl_m)/(2*eps)
+    Dnl_p = basis._Dnl(R+epsr, n, l, params_basis)
+    Dnl_m = basis._Dnl(R-epsr, n, l, params_basis)
+    dDnldR_num = (Dnl_p - Dnl_m)/(2*epsr)
     println("----------------------------")
     println("dDnl/dR [th]  = ", dDnldR_th)
     println("dDnl/dR [num] = ", dDnldR_num)
 
 
     d2UnldR2_th = basis._d2_Unl_dR2(R, n, l, params_basis)
-    Unl_p = basis._Unl(R+eps, n, l, params_basis)
-    Unl_m = basis._Unl(R-eps, n, l, params_basis)
+    Unl_p = basis._Unl(R+epsr, n, l, params_basis)
+    Unl_m = basis._Unl(R-epsr, n, l, params_basis)
     Unl = basis._Unl(R, n, l, params_basis)
-    d2UnldR2_num = (Unl_p + Unl_m - 2*Unl)/(eps^2)
+    d2UnldR2_num = (Unl_p + Unl_m - 2*Unl)/(epsr^2)
     println("----------------------------")
     println("d2Unl/dR2 [th]  = ", d2UnldR2_th)
     println("d2Unl/dR2 [num] = ", d2UnldR2_num)
 
     d2DnldR2_th = basis._d2_Dnl_dR2(R, n, l, params_basis)
-    Dnl_p = basis._Dnl(R+eps, n, l, params_basis)
-    Dnl_m = basis._Dnl(R-eps, n, l, params_basis)
+    Dnl_p = basis._Dnl(R+epsr, n, l, params_basis)
+    Dnl_m = basis._Dnl(R-epsr, n, l, params_basis)
     Dnl = basis._Dnl(R, n, l, params_basis)
-    d2DnldR2_num = (Dnl_p + Dnl_m - 2*Dnl)/(eps^2)
+    d2DnldR2_num = (Dnl_p + Dnl_m - 2*Dnl)/(epsr^2)
     println("----------------------------")
     println("d2Dnl/dR2 [th]  = ", d2DnldR2_th)
     println("d2Dnl/dR2 [num] = ", d2DnldR2_num)

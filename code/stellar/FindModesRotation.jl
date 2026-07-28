@@ -165,14 +165,14 @@ function find_fastest_mode_rotation(omegaReMin::Float64, omegaReMax::Float64,
 
 
     # Check winding number
-    eps = min((y_mid - omegaImMin)/2, 0.01)
+    epsy = min((y_mid - omegaImMin)/2, 0.01)
 
     Threads.@threads :static for i=1:ncontour
         phi = 2*pi/ncontour * (i-0.5)
 
         tid = Threads.threadid()
         k = pos_threadid[tid]
-        z = omega_mode + eps*exp(1im * phi)
+        z = omega_mode + epsy*exp(1im * phi)
     
         arg_det = _angdetE_opti_rotation(z, nbasis, FHT_list_even[k], tabaHcoef_even, tabωminωmax_even, params_even,
                                                             FHT_list_odd[k], tabaHcoef_odd, tabωminωmax_odd, params_odd)

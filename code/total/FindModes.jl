@@ -161,14 +161,14 @@ function find_fastest_mode(omegaReMin::Float64, omegaReMax::Float64,
     omega_mode = x_mid + y_mid * 1im
 
     # Check winding number
-    eps = min((y_mid - omegaImMin)/2, 0.01)
+    epsy = min((y_mid - omegaImMin)/2, 0.01)
 
     Threads.@threads :static for i=1:ncontour
         phi = 2*pi/ncontour * (i-0.5)
 
         tid = Threads.threadid()
         k = pos_threadid[tid]
-        z = omega_mode + eps*exp(1im * phi)
+        z = omega_mode + epsy*exp(1im * phi)
     
         arg_det = _angdetE_opti(z, nbasis, model, tables_basis, matrix_arrays, pre, works[k], 
                             FHT_list[k], tabaHcoef, tabωminωmax, params)
