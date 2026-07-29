@@ -114,6 +114,8 @@ function plot_shape_modes_stellar!(Lmax::Float64, nbx::Int64, nby::Int64,
     display(plt)
     readline()
 
+    # Save mode shape
+    save_mode_shape_stellar!(collect(tabx), collect(taby), tabxy, tabSigma_gas, tabSigma_stellar)
 
     return nothing
 

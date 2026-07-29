@@ -19,6 +19,7 @@ function save_data_total!(omega::ComplexF64, overlap_rad::Float64=-2.0, overlap_
 
     # Stellar parameters
     write(file, "f_star", f_star)
+    write(file, "alphaM", alphaM)
     write(file, "n1max", n1max)
     write(file, "Ku", Ku)
     write(file, "Kv", Kv)
@@ -64,6 +65,7 @@ function save_mode_shape_total!(tabx::Array{Float64}, taby::Array{Float64}, tabx
 
     # Stellar parameters
     write(file, "f_star", f_star)
+    write(file, "alphaM", alphaM)
     write(file, "n1max", n1max)
     write(file, "Ku", Ku)
     write(file, "Kv", Kv)
