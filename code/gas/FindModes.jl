@@ -219,8 +219,8 @@ function plot_frequency_space_gas!(omegaReMin::Float64, omegaReMax::Float64, nbR
                 title=L"\log |\det (\mathbf{I} - \mathbf{M})|",
                 legend=true)
 
-    mkpath("data/figures/")
-    savefig(plt, "data/figures/logabs_detE_eps_gas.pdf")
+    mkpath("data/figures/gas/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    savefig(plt, "data/figures/gas/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/logabs_detE_eps_gas.pdf")
 
     display(plt)
     readline()
@@ -231,12 +231,12 @@ function plot_frequency_space_gas!(omegaReMin::Float64, omegaReMax::Float64, nbR
                 c=:hsv, linewidth=0, linecolor=:transparent,
                 legend=false)
             
-    mkpath("data/figures/")
-    savefig(plt, "data/figures/angle_detE_eps_gas.pdf")
+    mkpath("data/figures/gas/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    savefig(plt, "data/figures/gas/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/angle_detE_eps_gas.pdf")
 
     display(plt)
     readline()
 
-    return nothing
+    return plt
 
 end

@@ -49,7 +49,7 @@ function generate_modes_gas!()
     omegaImMin = growth_rate_min
     omegaImMax = growth_rate_max
 
-    plot_frequency_space_gas!(omegaReMin, omegaReMax, nbRe, omegaImMin, omegaImMax, nbIm,
+    plt = plot_frequency_space_gas!(omegaReMin, omegaReMax, nbRe, omegaImMin, omegaImMax, nbIm,
                                 model, tables_basis, matrix_arrays)
 
 
@@ -71,6 +71,23 @@ function generate_modes_gas!()
         println("Dominant mode : No modes.")
     else
         println("Dominant mode : $(omega_dominant)")
+
+        scatter!(plt, [real(omega_dominant)], [imag(omega_dominant)], 
+                markercolor = :white,          # fill color
+                markerstrokecolor = :black,    # border color
+                markersize = 5,
+                markerstrokewidth = 2,
+                xlims=(omegaReMin, omegaReMax),
+                ylims=(omegaImMin, omegaImMax),
+                frame=:box,
+                label="Mode",
+                legend=true)
+
+        mkpath("data/figures/gas/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+        savefig(plt, "data/figures/gas/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/angle_detE_eps_mode_gas.pdf")
+            
+        display(plt)
+        readline()
 
         println("--------------------------------")
         println("Computing the shape of the modes ...")
