@@ -22,6 +22,8 @@ function plot_shape_modes_stellar_rotation!(Lmax::Float64, nbx::Int64, nby::Int6
 
     tabx = range(xmin, xmax, length=nbx)
     taby = range(ymin, ymax, length=nby)
+
+    tabxy = zeros(Float64, 2, nbxy)
     tabSigma = zeros(Float64, nbx*nby)
 
     tab_R_plot = zeros(Float64, nbxy)
@@ -93,6 +95,8 @@ function plot_shape_modes_stellar_rotation!(Lmax::Float64, nbx::Int64, nby::Int6
         y = taby[iy]
         for ix=1:nbx 
             x = tabx[ix]
+            tabxy[1, index] = x
+            tabxy[2, index] = y
             theta = atan(y, x)
             Sigma = 0.0
             for n=0:nmax
@@ -116,14 +120,14 @@ function plot_shape_modes_stellar_rotation!(Lmax::Float64, nbx::Int64, nby::Int6
                     margin=0Plots.mm,
                     title=L"\delta \Sigma_{m=2}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
 
-    mkpath("data/figures/")
-    savefig(plt, "data/figures/shape_mode_stars_alphaM_$(alphaM).pdf")
+    mkpath("data/figures/stars/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    savefig(plt, "data/figures/stars/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/shape_mode_stars_alphaM_$(alphaM).pdf")
 
     display(plt)
     readline()
 
     # Save mode shape
-    save_mode_shape_stellar!(collect(tabx), collect(taby), tabxy, tabSigma_gas, tabSigma_stellar)
+    save_mode_shape_stellar!(collect(tabx), collect(taby), tabxy, tabSigma)
 
     return nothing
 

@@ -44,10 +44,10 @@ function generate_modes_gas!()
     nbRe = 200
     nbIm = 200
 
-    omegaReMin = -2.0
-    omegaReMax = 2.0
-    omegaImMin = 0.01
-    omegaImMax = 2.0
+    omegaReMin = pattern_speed_min
+    omegaReMax = pattern_speed_max
+    omegaImMin = growth_rate_min
+    omegaImMax = growth_rate_max
 
     plot_frequency_space_gas!(omegaReMin, omegaReMax, nbRe, omegaImMin, omegaImMax, nbIm,
                                 model, tables_basis, matrix_arrays)
@@ -76,7 +76,6 @@ function generate_modes_gas!()
         println("Computing the shape of the modes ...")
         println("--------------------------------")
 
-        Lmax = 0.5
 
         nbx = 100
         nby = 100
@@ -139,10 +138,10 @@ function compute_dominant_modes_gas!()
     println("Searching for unstable modes ...")
     println("--------------------------------")
 
-    omegaReMin = -2.0
-    omegaReMax = 2.0
-    omegaImMin = 0.01
-    omegaImMax = 2.0
+    omegaReMin = pattern_speed_min
+    omegaReMax = pattern_speed_max
+    omegaImMin = growth_rate_min
+    omegaImMax = growth_rate_max
     
     dRe = 0.01
     dIm = 0.01

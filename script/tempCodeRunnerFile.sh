@@ -29,6 +29,17 @@ OVERWRITE=false     # If the quantities have already been pre-computed
 ADAPTIVEKW=false    # Use Adaptative Kw depending on the eccentricity of each orbits
 
 
+# Region of mode searching
+growth_rate_min=0.01
+growth_rate_max=3.0
+pattern_speed_min=-3.0
+pattern_speed_max=3.0
+
+
+# Plotting of mode shape
+Lmax=2.0
+
+
 cd ../code/total/
 
 
@@ -55,7 +66,10 @@ for ((j=0; j<ndisk; j++)); do
                     --n1max ${n1max} --Ku ${Ku} --Kv ${Kv} --Kw ${Kw} \
                     --VMAPN ${VMAPN} --KuTruncation ${KuTruncation} \
                     --VERBOSE ${VERBOSE} --OVERWRITE ${OVERWRITE} \
-                    --ADAPTIVEKW ${ADAPTIVEKW}
+                    --ADAPTIVEKW ${ADAPTIVEKW} \
+                    --growth_rate_min ${growth_rate_min} --growth_rate_max ${growth_rate_max} \
+                    --pattern_speed_min ${pattern_speed_min} --pattern_speed_max ${pattern_speed_max} \
+                    --Lmax ${Lmax}
     done
 done
 

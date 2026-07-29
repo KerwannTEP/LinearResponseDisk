@@ -51,6 +51,17 @@ OVERWRITE=false     # If the quantities have already been pre-computed
 ADAPTIVEKW=false    # Use Adaptative Kw depending on the eccentricity of each orbits
 
 
+# Region of mode searching
+growth_rate_min=0.01
+growth_rate_max=3.0
+pattern_speed_min=-3.0
+pattern_speed_max=3.0
+
+
+# Plotting of mode shape
+Lmax=2.0
+
+
 PATH_TO_CODE=/path/to/LinearResponseDisk/code/total/
 CODE=Main.jl
 
@@ -76,8 +87,6 @@ for ((j=0; j<ndisk; j++)); do
     for ((i=0; i<nstar; i++)); do
         f_star=$(awk "BEGIN {print $f_star_min + $i*($f_star_max-$f_star_min)/($nstar-1)}")
 
-
-
         echo "Running with f_star=$f_star f_disk=$f_disk"
 
         julia -t ${SLURM_CPUS_PER_TASK} ${PATH_TO_CODE}${CODE} \
@@ -90,7 +99,10 @@ for ((j=0; j<ndisk; j++)); do
             --n1max ${n1max} --Ku ${Ku} --Kv ${Kv} --Kw ${Kw} \
             --VMAPN ${VMAPN} --KuTruncation ${KuTruncation} \
             --VERBOSE ${VERBOSE} --OVERWRITE ${OVERWRITE} \
-            --ADAPTIVEKW ${ADAPTIVEKW}
+            --ADAPTIVEKW ${ADAPTIVEKW} \
+            --growth_rate_min ${growth_rate_min} --growth_rate_max ${growth_rate_max} \
+            --pattern_speed_min ${pattern_speed_min} --pattern_speed_max ${pattern_speed_max} \
+            --Lmax ${Lmax}
 
     done
 done

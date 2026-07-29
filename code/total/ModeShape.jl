@@ -245,8 +245,8 @@ function plot_shape_modes_total!(Lmax::Float64, nbx::Int64, nby::Int64,
                     label="Extremum",
                     legend=true)
 
-    mkpath("data/figures/")
-    savefig(plt, "data/figures/shape_mode_total_gas_re.pdf")
+    mkpath("data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    savefig(plt, "data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/shape_mode_total_gas_re.pdf")
 
     display(plt)
     readline()
@@ -271,8 +271,8 @@ function plot_shape_modes_total!(Lmax::Float64, nbx::Int64, nby::Int64,
                     label="Extremum",
                     legend=true)
 
-    mkpath("data/figures/")
-    savefig(plt, "data/figures/shape_mode_total_stars_re.pdf")
+    mkpath("data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    savefig(plt, "data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/shape_mode_total_stars_re.pdf")
 
     display(plt)
     readline()
@@ -286,8 +286,8 @@ function plot_shape_modes_total!(Lmax::Float64, nbx::Int64, nby::Int64,
                     color=:viridis,
                     title=L"\mathrm{Shifted} \ \delta \Sigma_{m=2}^{\mathrm{stellar}}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
 
-    mkpath("data/figures/")
-    savefig(plt, "data/figures/shape_mode_total_stars_shifted_p_re.pdf")
+    mkpath("data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    savefig(plt, "data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/shape_mode_total_stars_shifted_p_re.pdf")
 
     display(plt)
     readline()
@@ -301,8 +301,8 @@ function plot_shape_modes_total!(Lmax::Float64, nbx::Int64, nby::Int64,
                     color=:viridis,
                     title=L"\mathrm{Antishifted} \ \delta \Sigma_{m=2}^{\mathrm{stellar}}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
 
-    mkpath("data/figures/")
-    savefig(plt, "data/figures/shape_mode_total_stars_shifted_m_re.pdf")
+    mkpath("data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    savefig(plt, "data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/shape_mode_total_stars_shifted_m_re.pdf")
 
     display(plt)
     readline()
@@ -444,8 +444,8 @@ function plot_shape_radial_modes_total!(Rmin::Float64, Rmax::Float64, nbR::Int64
                 color=:viridis,
                 title="Radial profile for the gas disk")
 
-    mkpath("data/figures/")
-    savefig(plt, "data/figures/shape_radial_mode_total_gas.pdf")
+    mkpath("data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    savefig(plt, "data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/shape_radial_mode_total_gas.pdf")
 
     display(plt)
     readline()
@@ -459,8 +459,8 @@ function plot_shape_radial_modes_total!(Rmin::Float64, Rmax::Float64, nbR::Int64
                 color=:viridis,
                 title="Radial profile for the stellar disk")
 
-    mkpath("data/figures/")
-    savefig(plt, "data/figures/shape_radial_mode_total_stellar.pdf")
+    mkpath("data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    savefig(plt, "data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/shape_radial_mode_total_stellar.pdf")
 
     display(plt)
     readline()

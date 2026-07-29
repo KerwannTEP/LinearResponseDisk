@@ -22,7 +22,7 @@ using DSP # For unwrapping angles
 include("Args.jl")
 include("Multithreading.jl")
 include("Tools.jl")
-include("ComputeAlphaMax.jl")
+include("ComputeAlphaMax.jl") # TODO : Set alphaM to min(alpha_max, alphaM_read)
 
 include("../gas/Gas.jl")
 include("../stellar/Stellar.jl")
@@ -32,6 +32,10 @@ include("FindModes.jl")
 include("ModeShape.jl")
 include("SaveData.jl")
 include("GenerateModes.jl")
+
+include("FindModesRotation.jl")
+include("ModeShapeRotation.jl")
+include("GenerateModesRotation.jl")
 
 
 const pos_threadid = get_pos_threadid()

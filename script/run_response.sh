@@ -7,13 +7,14 @@ G=1.0               # Gravitational constant
 M=1.0               # Total mass of the system
 a=1.0               # Characteristic length of the system
 m=2                 # Azimuthal number
-nmax=25             # Maximal radial number of the basis expansion
+nmax=35             # Maximal radial number of the basis expansion
 
 
 # Disk component
 f_star=1.0          # Mass fraction of the stars in the disk
 f_disk=1.0          # Mass fraction of the disk in the total system
 eps=0.1             # Strength of the pressure component in the gas disk (eps=0 : no pressure; eps=1 : no gravity)
+# eps0=0.1             # Strength of the pressure component in the gas disk (eps=0 : no pressure; eps=1 : no gravity)
 nbxi=800            # Number of nodes for the xi-integration (radial integral)
 
 
@@ -31,6 +32,17 @@ OVERWRITE=false     # If the quantities have already been pre-computed
 ADAPTIVEKW=false    # Use Adaptative Kw depending on the eccentricity of each orbits
 
 
+# Region of mode searching
+growth_rate_min=0.01
+growth_rate_max=3.0
+pattern_speed_min=-3.0
+pattern_speed_max=3.0
+
+
+# Plotting of mode shape
+Lmax=1.5 #2.0
+
+
 cd ../code/total/
 
 julia -t 12 Main.jl --gas ${HAS_GAS} --stars ${HAS_STARS} --G ${G} --M ${M} \
@@ -39,4 +51,7 @@ julia -t 12 Main.jl --gas ${HAS_GAS} --stars ${HAS_STARS} --G ${G} --M ${M} \
                     --n1max ${n1max} --Ku ${Ku} --Kv ${Kv} --Kw ${Kw} \
                     --VMAPN ${VMAPN} --KuTruncation ${KuTruncation} \
                     --VERBOSE ${VERBOSE} --OVERWRITE ${OVERWRITE} \
-                    --ADAPTIVEKW ${ADAPTIVEKW}
+                    --ADAPTIVEKW ${ADAPTIVEKW} \
+                    --growth_rate_min ${growth_rate_min} --growth_rate_max ${growth_rate_max} \
+                    --pattern_speed_min ${pattern_speed_min} --pattern_speed_max ${pattern_speed_max} \
+                    --Lmax ${Lmax}

@@ -39,7 +39,7 @@ function save_data_stellar!(omega::ComplexF64)
 
 end
 
-function save_mode_shape_stellar!(tabx::Array{Float64}, taby::Array{Float64}, tabxy::Array{Float64}, tabSigma_gas::Array{Float64}, tabSigma_stellar::Array{Float64})
+function save_mode_shape_stellar!(tabx::Array{Float64}, taby::Array{Float64}, tabxy::Array{Float64}, tabSigma::Array{Float64})
 
     # Save as hf5 file all data
     mkpath("data/mode_shape/stars/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
@@ -76,8 +76,7 @@ function save_mode_shape_stellar!(tabx::Array{Float64}, taby::Array{Float64}, ta
     write(file, "tabx", tabx)
     write(file, "taby", taby)
     write(file, "tabxy", tabxy)
-    write(file, "tabSigma_stellar", tabSigma_stellar)
-    write(file, "tabSigma_gas", tabSigma_gas)
+    write(file, "tabSigma_stellar", tabSigma)
 
     close(file)
 

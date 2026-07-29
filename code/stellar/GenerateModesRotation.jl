@@ -40,15 +40,10 @@ function generate_modes_stellar_rotation!()
     nbRe = 200
     nbIm = 200
 
-    # omegaReMin = -2.0
-    # omegaReMax = 2.0
-    # omegaImMin = 0.01
-    # omegaImMax = 2.0
-
-    omegaReMin = 0.0
-    omegaReMax = 1.2
-    omegaImMin = 0.01
-    omegaImMax = 1.0
+    omegaReMin = pattern_speed_min
+    omegaReMax = pattern_speed_max
+    omegaImMin = growth_rate_min
+    omegaImMax = growth_rate_max
 
     plt = plot_frequency_space_stellar_rotation(omegaReMin, omegaReMax, nbRe, omegaImMin, omegaImMax, nbIm,
                                        FHT_even, tabaHcoef_even, tabωminωmax_even, params_even,
@@ -88,8 +83,8 @@ function generate_modes_stellar_rotation!()
                 label="Mode",
                 legend=true)
 
-        mkpath("data/figures/")
-        savefig(plt, "data/figures/angle_detE_eps_mode_stars_alphaM_$(alphaM).pdf")
+        mkpath("data/figures/stars/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+        savefig(plt, "data/figures/stars/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/angle_detE_eps_mode_stars_alphaM_$(alphaM).pdf")
             
         display(plt)
         readline()
@@ -99,7 +94,6 @@ function generate_modes_stellar_rotation!()
         println("Computing the shape of the modes ...")
         println("--------------------------------")
 
-        Lmax = 2.0
 
         nbx = 100
         nby = 100
@@ -163,10 +157,10 @@ function compute_dominant_modes_stellar_rotation!()
     println("Searching for unstable modes ...")
     println("--------------------------------")
 
-    omegaReMin = 0.0
-    omegaReMax = 1.2
-    omegaImMin = 0.01
-    omegaImMax = 1.0
+    omegaReMin = pattern_speed_min
+    omegaReMax = pattern_speed_max
+    omegaImMin = growth_rate_min
+    omegaImMax = growth_rate_max
     
     dRe = 0.01
     dIm = 0.01

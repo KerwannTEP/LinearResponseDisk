@@ -51,6 +51,10 @@ tabargs = ArgParseSettings()
     help = "Strength of the pressure component of the gas disk. For a gas disk-only model, this equals the absolute value of the ratio of the internal energy over the total energy. Default: 0.1"
     arg_type = Float64
     default = 0.1
+    # "--eps0"
+    # help = "Strength of the pressure component of the gas disk. For a gas disk-only model, this equals the absolute value of the ratio of the internal energy over the total energy. Default: 0.1"
+    # arg_type = Float64
+    # default = 0.1
     "--Gamma"
     help = "Polytropic index for the disk component of the gas. Default: 4/3"
     arg_type = Float64
@@ -106,6 +110,28 @@ tabargs = ArgParseSettings()
     arg_type = Bool
     default = false
 
+    "--growth_rate_min"
+    help = "Lower bound in growth rate for the mode searching region. Default: 0.1"
+    arg_type = Float64
+    default = 0.01
+    "--growth_rate_max"
+    help = "Upper bound in growth rate for the mode searching region. Default: 3.0"
+    arg_type = Float64
+    default = 3.0
+    "--pattern_speed_min"
+    help = "Lower bound in pattern speed for the mode searching region. Default: -3.0"
+    arg_type = Float64
+    default = -3.0
+    "--pattern_speed_max"
+    help = "Upper bound in pattern speed for the mode searching region. Default: 3.0"
+    arg_type = Float64
+    default = 3.0
+
+    "--Lmax"
+    help = "Radial extent of the plot for the mode shapes. Default: 2.0"
+    arg_type = Float64
+    default = 2.0
+
 end
 parsed_args = parse_args(tabargs)
 
@@ -146,6 +172,9 @@ const M_h = Mtot * (1.0 - f_disk)
 const eps = parsed_args["eps"]
 const exp_polytrope = parsed_args["Gamma"]
 const pref_polytrope = (3 - 2*(1-f_star)*f_disk) * (G * Mtot) / (3 * exp_polytrope * ac) * eps / (M_g/(2*pi* ac^2))^(exp_polytrope-1)
+# const eps0 = parsed_args["eps0"]
+# const exp_polytrope = 4.0/3.0
+# const pref_polytrope = (G * Mtot) / (4.0 * ac) * eps0 / (Mtot/(2*pi* ac^2))^(1.0/3.0)
 const nbxi = parsed_args["nbxi"]
 
 
@@ -177,3 +206,14 @@ const ADAPTIVEKW = parsed_args["ADAPTIVEKW"]
 @assert (Kv > 0) "ERROR : Kv <= 0"
 @assert (Kw > 0) "ERROR : Kw <= 0"
 @assert (KuTruncation > 0) "ERROR : KuTruncation <= 0"
+
+
+# Region of mode searching
+const growth_rate_min = parsed_args["growth_rate_min"]
+const growth_rate_max = parsed_args["growth_rate_max"]
+const pattern_speed_min = parsed_args["pattern_speed_min"]
+const pattern_speed_max = parsed_args["pattern_speed_max"]
+
+
+# Plotting of mode shape
+const Lmax = parsed_args["Lmax"]

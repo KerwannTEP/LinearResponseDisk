@@ -256,8 +256,8 @@ function plot_frequency_space_stellar_rotation(omegaReMin::Float64, omegaReMax::
                 title=L"\log |\det (\mathbf{I} - \mathbf{H}_{\alpha})|",
                 legend=true)
 
-    mkpath("data/figures/")
-    savefig(plt, "data/figures/logabs_detE_stars_alphaM_$(alphaM).pdf")
+    mkpath("data/figures/stars/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    savefig(plt, "data/figures/stars/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/logabs_detE_stars_alphaM_$(alphaM).pdf")
 
     display(plt)
     readline()
@@ -269,8 +269,8 @@ function plot_frequency_space_stellar_rotation(omegaReMin::Float64, omegaReMax::
                 c=:hsv, linewidth=0, linecolor=:transparent,
                 legend=false)
             
-    mkpath("data/figures/")
-    savefig(plt, "data/figures/angle_detE_stars_alphaM_$(alphaM).pdf")
+    mkpath("data/figures/stars/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    savefig(plt, "data/figures/stars/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/angle_detE_stars_alphaM_$(alphaM).pdf")
 
     display(plt)
     readline()
