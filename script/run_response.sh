@@ -13,8 +13,7 @@ nmax=35             # Maximal radial number of the basis expansion
 # Disk component
 f_star=1.0          # Mass fraction of the stars in the disk
 f_disk=1.0          # Mass fraction of the disk in the total system
-eps=0.1             # Strength of the pressure component in the gas disk (eps=0 : no pressure; eps=1 : no gravity)
-# eps0=0.1             # Strength of the pressure component in the gas disk (eps=0 : no pressure; eps=1 : no gravity)
+eps0=0.1             # Strength of the pressure component in the gas disk (eps=0 : no pressure; eps=1 : no gravity)
 nbxi=800            # Number of nodes for the xi-integration (radial integral)
 
 
@@ -47,7 +46,7 @@ cd ../code/total/
 
 julia -t 12 Main.jl --gas ${HAS_GAS} --stars ${HAS_STARS} --G ${G} --M ${M} \
                     --a ${a} --m ${m} --nmax ${nmax} --f_star ${f_star} --f_disk ${f_disk} \
-                    --eps ${eps} --nbxi ${nbxi} --mM ${mM} --alphaM ${alphaM} \
+                    --eps0 ${eps0} --nbxi ${nbxi} --mM ${mM} --alphaM ${alphaM} \
                     --n1max ${n1max} --Ku ${Ku} --Kv ${Kv} --Kw ${Kw} \
                     --VMAPN ${VMAPN} --KuTruncation ${KuTruncation} \
                     --VERBOSE ${VERBOSE} --OVERWRITE ${OVERWRITE} \

@@ -33,7 +33,7 @@ nmax=35             # Maximal radial number of the basis expansion
 
 
 # Disk component
-eps=0.1             # Strength of the pressure component in the gas disk (eps=0 : no pressure; eps=1 : no gravity)
+eps0=0.1            # Strength of the pressure component in the gas disk (eps=0 : no pressure; eps=1 : no gravity)
 nbxi=1600           # Number of nodes for the xi-integration (radial integral)
 
 
@@ -94,7 +94,7 @@ for ((j=0; j<ndisk; j++)); do
             --G ${G} --M ${M} \
             --a ${a} --m ${m} --nmax ${nmax} \
             --f_star ${f_star} --f_disk ${f_disk} \
-            --eps ${eps} --nbxi ${nbxi} \
+            --eps0 ${eps0} --nbxi ${nbxi} \
             --mM ${mM} --alphaM ${alphaM} \
             --n1max ${n1max} --Ku ${Ku} --Kv ${Kv} --Kw ${Kw} \
             --VMAPN ${VMAPN} --KuTruncation ${KuTruncation} \
