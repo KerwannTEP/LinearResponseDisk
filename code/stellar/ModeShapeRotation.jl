@@ -120,8 +120,8 @@ function plot_shape_modes_stellar_rotation!(Lmax::Float64, nbx::Int64, nby::Int6
                     margin=0Plots.mm,
                     title=L"\delta \Sigma_{m=2}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
 
-    mkpath("data/figures/stars/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
-    savefig(plt, "data/figures/stars/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/shape_mode_stars_alphaM_$(alphaM).pdf")
+    mkpath("data/figures/stars/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    savefig(plt, "data/figures/stars/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/shape_mode_stars_alphaM_$(alphaM).pdf")
 
     display(plt)
     readline()

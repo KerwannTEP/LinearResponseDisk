@@ -83,8 +83,8 @@ function generate_modes_stellar_rotation!()
                 label="Mode",
                 legend=true)
 
-        mkpath("data/figures/stars/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
-        savefig(plt, "data/figures/stars/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/angle_detE_eps_mode_stars_alphaM_$(alphaM).pdf")
+        mkpath("data/figures/stars/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+        savefig(plt, "data/figures/stars/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/angle_detE_eps_mode_stars_alphaM_$(alphaM).pdf")
             
         display(plt)
         readline()

@@ -257,8 +257,8 @@ function plot_shape_modes_total_rotation!(Lmax::Float64, nbx::Int64, nby::Int64,
                     label="Extremum",
                     legend=true)
 
-    mkpath("data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
-    savefig(plt, "data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/shape_mode_total_gas_re_$(alphaM).pdf")
+    mkpath("data/figures/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    savefig(plt, "data/figures/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/shape_mode_total_gas_re_$(alphaM).pdf")
 
     display(plt)
     readline()
@@ -283,8 +283,8 @@ function plot_shape_modes_total_rotation!(Lmax::Float64, nbx::Int64, nby::Int64,
                     label="Extremum",
                     legend=true)
 
-    mkpath("data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
-    savefig(plt, "data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/shape_mode_total_stars_re_$(alphaM).pdf")
+    mkpath("data/figures/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    savefig(plt, "data/figures/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/shape_mode_total_stars_re_$(alphaM).pdf")
 
     display(plt)
     readline()
@@ -298,8 +298,8 @@ function plot_shape_modes_total_rotation!(Lmax::Float64, nbx::Int64, nby::Int64,
                     color=:viridis,
                     title=L"\mathrm{Shifted} \ \delta \Sigma_{m=2}^{\mathrm{stellar}}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
 
-    mkpath("data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
-    savefig(plt, "data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/shape_mode_total_stars_shifted_p_re_$(alphaM).pdf")
+    mkpath("data/figures/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    savefig(plt, "data/figures/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/shape_mode_total_stars_shifted_p_re_$(alphaM).pdf")
 
     display(plt)
     readline()
@@ -313,8 +313,8 @@ function plot_shape_modes_total_rotation!(Lmax::Float64, nbx::Int64, nby::Int64,
                     color=:viridis,
                     title=L"\mathrm{Antishifted} \ \delta \Sigma_{m=2}^{\mathrm{stellar}}" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i")
 
-    mkpath("data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
-    savefig(plt, "data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/shape_mode_total_stars_shifted_m_re_$(alphaM).pdf")
+    mkpath("data/figures/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    savefig(plt, "data/figures/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/shape_mode_total_stars_shifted_m_re_$(alphaM).pdf")
 
     display(plt)
     readline()
@@ -461,8 +461,8 @@ function plot_shape_radial_modes_total_rotation!(Rmin::Float64, Rmax::Float64, n
                 color=:viridis,
                 title="Radial profile for the gas disk")
 
-    mkpath("data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
-    savefig(plt, "data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/shape_radial_mode_total_gas_$(alphaM).pdf")
+    mkpath("data/figures/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    savefig(plt, "data/figures/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/shape_radial_mode_total_gas_$(alphaM).pdf")
 
     display(plt)
     readline()
@@ -476,8 +476,8 @@ function plot_shape_radial_modes_total_rotation!(Rmin::Float64, Rmax::Float64, n
                 color=:viridis,
                 title="Radial profile for the stellar disk")
 
-    mkpath("data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
-    savefig(plt, "data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/shape_radial_mode_total_stellar_$(alphaM).pdf")
+    mkpath("data/figures/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    savefig(plt, "data/figures/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/shape_radial_mode_total_stellar_$(alphaM).pdf")
 
     display(plt)
     readline()

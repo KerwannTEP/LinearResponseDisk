@@ -2,8 +2,8 @@ function save_data_total!(omega::ComplexF64, overlap_rad::Float64=-2.0, overlap_
                                              gas_arm_width::Float64=-2.0, stellar_arm_width::Float64=-2.0)
 
     # Save as hf5 file all data
-    mkpath("data/temp/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
-    namefile = "data/temp/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/omega_dominant_fstar_$(f_star)_fdisk_$(f_disk).hf5"
+    mkpath("data/temp/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    namefile = "data/temp/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/omega_dominant_fstar_$(f_star)_fdisk_$(f_disk).hf5"
 
 
     file = h5open(namefile, "w")
@@ -12,7 +12,7 @@ function save_data_total!(omega::ComplexF64, overlap_rad::Float64=-2.0, overlap_
     write(file, "a", ac)
     write(file, "M", Mtot)
     write(file, "f_disk", f_disk)
-    write(file, "eps", eps)
+    write(file, "eps0", eps0)
     write(file, "Gamma", exp_polytrope)
     write(file, "gamma", pref_polytrope)
     write(file, "nbxi", nbxi)
@@ -48,8 +48,8 @@ end
 function save_mode_shape_total!(tabx::Array{Float64}, taby::Array{Float64}, tabxy::Array{Float64}, tabSigma_gas::Array{Float64}, tabSigma_stellar::Array{Float64})
 
     # Save as hf5 file all data
-    mkpath("data/mode_shape/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
-    namefile = "data/mode_shape/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/mode_shape_fstar_$(f_star)_fdisk_$(f_disk).hf5"
+    mkpath("data/mode_shape/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    namefile = "data/mode_shape/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/mode_shape_fstar_$(f_star)_fdisk_$(f_disk).hf5"
 
 
     file = h5open(namefile, "w")
@@ -58,7 +58,7 @@ function save_mode_shape_total!(tabx::Array{Float64}, taby::Array{Float64}, tabx
     write(file, "a", ac)
     write(file, "M", Mtot)
     write(file, "f_disk", f_disk)
-    write(file, "eps", eps)
+    write(file, "eps0", eps0)
     write(file, "Gamma", exp_polytrope)
     write(file, "gamma", pref_polytrope)
     write(file, "nbxi", nbxi)

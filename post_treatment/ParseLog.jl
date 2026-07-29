@@ -151,8 +151,8 @@ function parse_log_file(filename::String)
     tab_unique_f_star = unique(tab_f_star) # X
     tab_unique_f_disk = unique(tab_f_disk) # Y
 
-    mkpath("../data/map_omega/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/")
-    namefile="../data/map_omega/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/data_map_omega.hf5"
+    mkpath("../data/map_omega/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/")
+    namefile="../data/map_omega/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/data_map_omega.hf5"
 
     file = h5open(namefile, "w")
     write(file, "tab_f_star", tab_f_star)
@@ -177,8 +177,8 @@ function parse_log_file(filename::String)
                     title="Im[ω]",
                     legend=true);
 
-    mkpath("../figs/map_omega/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/")
-    namefile="../figs/map_omega/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/map_im_omega.pdf"
+    mkpath("../figs/map_omega/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/")
+    namefile="../figs/map_omega/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/map_im_omega.pdf"
     savefig(plt1, namefile)
 
     plt2 = contourf(tab_unique_f_star, tab_unique_f_disk, tab_re_omega,
@@ -190,8 +190,8 @@ function parse_log_file(filename::String)
                     title="Re[ω]",
                     legend=true);
 
-    mkpath("../figs/map_omega/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/")
-    namefile="../figs/map_omega/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/map_re_omega.pdf"
+    mkpath("../figs/map_omega/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/")
+    namefile="../figs/map_omega/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/map_re_omega.pdf"
     savefig(plt2, namefile)
 
     plt3 = contourf(tab_unique_f_star, tab_unique_f_disk, tab_overlap,
@@ -203,8 +203,8 @@ function parse_log_file(filename::String)
                     title=L"\mathcal{Overlap} \ \mathfrak{O}",
                     legend=true);
 
-    mkpath("../figs/map_overlap/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/")
-    namefile="../figs/map_overlap/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/map_overlap.pdf"
+    mkpath("../figs/map_overlap/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/")
+    namefile="../figs/map_overlap/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/map_overlap.pdf"
     savefig(plt3, namefile)
 
     plt4 = contourf(tab_unique_f_star, tab_unique_f_disk, tab_overlap_ang,
@@ -216,8 +216,8 @@ function parse_log_file(filename::String)
                     title=L"\mathcal{Angular shift} \ \mathcal{A}",
                     legend=true);
 
-    mkpath("../figs/map_overlap/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/")
-    namefile="../figs/map_overlap/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/map_overlap_ang.pdf"
+    mkpath("../figs/map_overlap/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/")
+    namefile="../figs/map_overlap/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/map_overlap_ang.pdf"
     savefig(plt4, namefile)
 
     plt5 = contourf(tab_unique_f_star, tab_unique_f_disk, tab_gas_arm_width,
@@ -229,8 +229,8 @@ function parse_log_file(filename::String)
                     title="Width of gas disk arms",
                     legend=true);
 
-    mkpath("../figs/map_arm_width/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/")
-    namefile="../figs/map_arm_width/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/map_arm_width_gas.pdf"
+    mkpath("../figs/map_arm_width/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/")
+    namefile="../figs/map_arm_width/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/map_arm_width_gas.pdf"
     savefig(plt5, namefile)
 
     plt6 = contourf(tab_unique_f_star, tab_unique_f_disk, tab_stellar_arm_width,
@@ -242,8 +242,8 @@ function parse_log_file(filename::String)
                     title="Width of stellar disk arms",
                     legend=true);
 
-    mkpath("../figs/map_arm_width/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/")
-    namefile="../figs/map_arm_width/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/map_arm_width_stellar.pdf"
+    mkpath("../figs/map_arm_width/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/")
+    namefile="../figs/map_arm_width/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/map_arm_width_stellar.pdf"
     savefig(plt6, namefile)
 
     display(plt1)
