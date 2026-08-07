@@ -128,8 +128,8 @@ function plot_shape_modes_stellar!(Lmax::Float64, nbx::Int64, nby::Int64,
     dist_0 = sqrt(x0^2+y0^2)
 
     # Find FWHM (full-width half maximum)
-    nbR_sampling = 100
-    nb_try = 100 #50 #10
+    nbR_sampling = 400
+    nb_try = 100
 
     width_min = Inf
     edges_x = zeros(Float64, 2)

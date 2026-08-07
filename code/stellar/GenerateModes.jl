@@ -87,8 +87,8 @@ function generate_modes_stellar!()
         println("--------------------------------")
 
 
-        nbx = 100
-        nby = 100
+        nbx = 400
+        nby = 400
 
         plot_shape_modes_stellar!(Lmax, nbx, nby, omega_dominant, FHT_even, tabaHcoef_even, tabωminωmax_even, params_even)
     end

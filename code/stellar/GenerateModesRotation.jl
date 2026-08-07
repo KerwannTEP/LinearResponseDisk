@@ -84,7 +84,7 @@ function generate_modes_stellar_rotation!()
                 legend=true)
 
         mkpath("data/figures/stars/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
-        savefig(plt, "data/figures/stars/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/angle_detE_eps_mode_stars_alphaM_$(alphaM).pdf")
+        savefig(plt, "data/figures/stars/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/angle_detE_eps_mode_stars_fstar_$(f_star)_fdisk_$(f_disk)_alphaM_$(alphaM).pdf")
             
         display(plt)
         readline()
@@ -95,8 +95,8 @@ function generate_modes_stellar_rotation!()
         println("--------------------------------")
 
 
-        nbx = 100
-        nby = 100
+        nbx = 400
+        nby = 400
 
         plot_shape_modes_stellar_rotation!(Lmax, nbx, nby, omega_dominant, FHT_even, tabaHcoef_even, tabωminωmax_even, params_even,
                                                                            FHT_odd, tabaHcoef_odd, tabωminωmax_odd, params_odd)

@@ -257,7 +257,7 @@ function plot_frequency_space_stellar_rotation(omegaReMin::Float64, omegaReMax::
                 legend=true)
 
     mkpath("data/figures/stars/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
-    savefig(plt, "data/figures/stars/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/logabs_detE_stars_alphaM_$(alphaM).pdf")
+    savefig(plt, "data/figures/stars/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/logabs_detE_stars_fstar_$(f_star)_fdisk_$(f_disk)_alphaM_$(alphaM).pdf")
 
     display(plt)
     readline()
@@ -270,7 +270,7 @@ function plot_frequency_space_stellar_rotation(omegaReMin::Float64, omegaReMax::
                 legend=false)
             
     mkpath("data/figures/stars/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
-    savefig(plt, "data/figures/stars/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/angle_detE_stars_alphaM_$(alphaM).pdf")
+    savefig(plt, "data/figures/stars/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/angle_detE_stars_fstar_$(f_star)_fdisk_$(f_disk)_alphaM_$(alphaM).pdf")
 
     display(plt)
     readline()
