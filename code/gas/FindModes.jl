@@ -237,6 +237,28 @@ function plot_frequency_space_gas!(omegaReMin::Float64, omegaReMax::Float64, nbR
     display(plt)
     readline()
 
+
+    # Save as hf5 file
+    mkpath("data/data_freq_map/gas/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    namefile = "data/data_freq_map/gas/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/data_freq_map_fstar_$(f_star)_fdisk_$(f_disk).hf5"
+    file = h5open(namefile, "w")
+    tabOmega = zeros(Float64, nbomega, 2)
+    for index=1:nbomega
+        # index = iRe + (iIm-1)*nbRe
+        iIm = div(index-1, nbRe) + 1
+        iRe = index - (iIm-1)*nbRe
+
+        tabOmega[index, 1] = tabReOmega[iRe]
+        tabOmega[index, 2] = tabImOmega[iIm]
+
+    end
+    # Modes
+    write(file, "tabReOmega", collect(tabReOmega))
+    write(file, "tabImOmega", collect(tabImOmega))
+    write(file, "tabOmega", tabOmega)
+    write(file, "tabAngDet", tabAngDet)
+    close(file)
+
     return plt
 
 end

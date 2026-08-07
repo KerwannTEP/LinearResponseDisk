@@ -76,4 +76,4 @@ done
 
 cd ../../post_treatment/
 
-julia GatherData.jl --eps ${eps} --m ${m} --mM ${mM} --alphaM ${alphaM}
+julia GatherData.jl --eps0 ${eps0} --m ${m} --mM ${mM} --alphaM ${alphaM}

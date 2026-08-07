@@ -129,20 +129,11 @@ function generate_modes_total!()
         println("Computing the shape of the modes ...")
         println("--------------------------------")
 
-        # Lmax = 0.75
+        nbx = 400
+        nby = 400
 
-        nbx = 100
-        nby = 100
-
-        ang_gas_max, ang_stellar_max = plot_shape_modes_total!(Lmax, nbx, nby, omega_dominant, model_gas, tables_basis, matrix_arrays,
+        plot_shape_modes_total!(Lmax, nbx, nby, omega_dominant, model_gas, tables_basis, matrix_arrays,
                                                                 FHT_even, tabaHcoef_even, tabωminωmax_even, params_even)
-
-        Rmin = 0.0
-        Rmax = Lmax * sqrt(2)
-        nbR = 200
-
-        plot_shape_radial_modes_total!(Rmin, Rmax, nbR, ang_gas_max, ang_stellar_max, omega_dominant, model_gas, tables_basis, matrix_arrays,
-                                    FHT_even, tabaHcoef_even, tabωminωmax_even, params_even)
 
 
     end
@@ -278,15 +269,10 @@ function compute_dominant_modes_total!()
             println("Angular overlap angle : $(angle_shift*180/pi) °")
         end
 
-        # Lmax = 1.5
-        nbx = 200
-        nby = 200
+        nbx = 400
+        nby = 400
 
-        Rmin = 0.0
-        Rmax = Lmax * sqrt(2)
-        nbR = 200
-
-        @time gas_arm_width, stellar_arm_width = compute_arm_width_modes_total!(Lmax, nbx, nby, Rmin, Rmax, nbR, omega_dominant, model_gas, tables_basis, matrix_arrays,
+        @time gas_arm_width, stellar_arm_width = compute_arm_width_modes_total!(Lmax, nbx, nby, omega_dominant, model_gas, tables_basis, matrix_arrays,
                                                                         FHT_even, tabaHcoef_even, tabωminωmax_even, params_even)
 
         save_data_total!(omega_dominant, overlap_rad, overlap_ang, gas_arm_width, stellar_arm_width)

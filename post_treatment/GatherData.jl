@@ -9,7 +9,7 @@ using LaTeXStrings
 ##################################################
 tabargs = ArgParseSettings()
 @add_arg_table! tabargs begin
-    "--eps"
+    "--eps0"
     help = "Strength of the pressure component of the gas disk. For a gas disk-only model, this equals the absolute value of the ratio of the internal energy over the total energy. Default: 0.1"
     arg_type = Float64
     default = 0.1
@@ -29,7 +29,7 @@ tabargs = ArgParseSettings()
     end
 parsed_args = parse_args(tabargs)
 
-const eps = parsed_args["eps"]
+const eps0 = parsed_args["eps0"]
 const m = parsed_args["m"]
 const mM = parsed_args["mM"]
 const alphaM = parsed_args["alphaM"]

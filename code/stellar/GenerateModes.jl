@@ -76,7 +76,7 @@ function generate_modes_stellar!()
                 legend=true)
 
         mkpath("data/figures/stars/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
-        savefig(plt, "data/figures/stars/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/angle_detE_eps_mode_stars.pdf")
+        savefig(plt, "data/figures/stars/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/angle_detE_eps_mode_stars_fstar_$(f_star)_fdisk_$(f_disk).pdf")
             
         display(plt)
         readline()
