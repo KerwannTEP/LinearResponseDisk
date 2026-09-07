@@ -110,5 +110,5 @@ done
 
 cd ${PATH_TO_POST}
 
-julia ${PATH_TO_POST}${POST} --eps ${eps} --m ${m} --mM ${mM} --alphaM ${alphaM}
+julia ${PATH_TO_POST}${POST} --eps0 ${eps0} --m ${m} --mM ${mM} --alphaM ${alphaM}
 
