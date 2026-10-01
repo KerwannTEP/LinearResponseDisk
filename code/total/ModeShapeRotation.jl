@@ -102,6 +102,7 @@ function plot_shape_modes_total_rotation!(Lmax::Float64, nbx::Int64, nby::Int64,
     tables_basis_plot = TableBasis(params_basis, m, nmax, nbxy,
                                 zeros(Float64, nbxy),
                                 zeros(Float64, nbxy),
+                                zeros(Float64, nbxy),
                                 zeros(Float64, nmax+1, nbxy),
                                 zeros(Float64, nmax+1, nbxy),
                                 zeros(Float64, nmax+1, nbxy),
@@ -247,6 +248,7 @@ function plot_shape_modes_total_rotation!(Lmax::Float64, nbx::Int64, nby::Int64,
         tables_basis_plot = TableBasis(params_basis, m, nmax, nbR_sampling,
                                 zeros(Float64, nbR_sampling),
                                 zeros(Float64, nbR_sampling),
+                                zeros(Float64, nbR_sampling),
                                 zeros(Float64, nmax+1, nbR_sampling),
                                 zeros(Float64, nmax+1, nbR_sampling),
                                 zeros(Float64, nmax+1, nbR_sampling),
@@ -357,6 +359,7 @@ function plot_shape_modes_total_rotation!(Lmax::Float64, nbx::Int64, nby::Int64,
         tab_R_plot = sqrt.(tab_x_plot.^2 + tab_y_plot.^2)
 
         tables_basis_plot = TableBasis(params_basis, m, nmax, nbR_sampling,
+                                zeros(Float64, nbR_sampling),
                                 zeros(Float64, nbR_sampling),
                                 zeros(Float64, nbR_sampling),
                                 zeros(Float64, nmax+1, nbR_sampling),
@@ -574,6 +577,7 @@ function compute_arm_width_modes_total_rotation!(Lmax::Float64, nbx::Int64, nby:
     tables_basis_plot = TableBasis(params_basis, m, nmax, nbxy,
                                 zeros(Float64, nbxy),
                                 zeros(Float64, nbxy),
+                                zeros(Float64, nbxy),
                                 zeros(Float64, nmax+1, nbxy),
                                 zeros(Float64, nmax+1, nbxy),
                                 zeros(Float64, nmax+1, nbxy),
@@ -644,6 +648,7 @@ function compute_arm_width_modes_total_rotation!(Lmax::Float64, nbx::Int64, nby:
         tab_R_plot = sqrt.(tab_x_plot.^2 + tab_y_plot.^2)
 
         tables_basis_plot = TableBasis(params_basis, m, nmax, nbR_sampling,
+                                zeros(Float64, nbR_sampling),
                                 zeros(Float64, nbR_sampling),
                                 zeros(Float64, nbR_sampling),
                                 zeros(Float64, nmax+1, nbR_sampling),
@@ -738,6 +743,7 @@ function compute_arm_width_modes_total_rotation!(Lmax::Float64, nbx::Int64, nby:
         tab_R_plot = sqrt.(tab_x_plot.^2 + tab_y_plot.^2)
 
         tables_basis_plot = TableBasis(params_basis, m, nmax, nbR_sampling,
+                                zeros(Float64, nbR_sampling),
                                 zeros(Float64, nbR_sampling),
                                 zeros(Float64, nbR_sampling),
                                 zeros(Float64, nmax+1, nbR_sampling),

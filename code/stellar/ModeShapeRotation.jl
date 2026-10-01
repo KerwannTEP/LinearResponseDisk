@@ -42,6 +42,7 @@ function plot_shape_modes_stellar_rotation!(Lmax::Float64, nbx::Int64, nby::Int6
     tables_basis_plot = TableBasis(params_basis, m, nmax, nbxy,
                                 zeros(Float64, nbxy),
                                 zeros(Float64, nbxy),
+                                zeros(Float64, nbxy),
                                 zeros(Float64, nmax+1, nbxy),
                                 zeros(Float64, nmax+1, nbxy),
                                 zeros(Float64, nmax+1, nbxy),
@@ -153,6 +154,7 @@ function plot_shape_modes_stellar_rotation!(Lmax::Float64, nbx::Int64, nby::Int6
         tab_R_plot = sqrt.(tab_x_plot.^2 + tab_y_plot.^2)
 
         tables_basis_plot = TableBasis(params_basis, m, nmax, nbR_sampling,
+                                zeros(Float64, nbR_sampling),
                                 zeros(Float64, nbR_sampling),
                                 zeros(Float64, nbR_sampling),
                                 zeros(Float64, nmax+1, nbR_sampling),

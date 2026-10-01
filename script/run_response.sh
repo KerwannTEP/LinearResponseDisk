@@ -7,19 +7,19 @@ G=1.0               # Gravitational constant
 M=1.0               # Total mass of the system
 a=1.0               # Characteristic length of the system
 m=2                 # Azimuthal number
-nmax=35             # Maximal radial number of the basis expansion
+nmax=45             # Maximal radial number of the basis expansion
 
 
 # Disk component
 f_star=1.0          # Mass fraction of the stars in the disk
 f_disk=1.0          # Mass fraction of the disk in the total system
-eps0=0.1             # Strength of the pressure component in the gas disk (eps=0 : no pressure; eps=1 : no gravity)
-nbxi=800            # Number of nodes for the xi-integration (radial integral)
+eps0=0.05           # Strength of the pressure component in the gas disk (eps=0 : no pressure; eps=1 : no gravity)
+nbxi=100            # Number of nodes for the xi-integration (radial integral)
 
 
 # Stellar component
 mM=30               # Anisotropy of the stellar thin disk (Miyamoto 1971)
-alphaM=0.0          # Rotational parameter of the stellar thin disk (Miyamoto 1971)
+alphaM=0.95864      # Rotational parameter of the stellar thin disk (Miyamoto 1971)
 n1max=20            # Number of resonance numbers
 Ku=100              # Number of nodes for the u-Legendre integration (action integral). Also impact where the Legendre function calculation switch recursion algorithm from forward to backward
 Kv=200              # Number of nodes for the v-integration (action integral)
@@ -33,13 +33,13 @@ ADAPTIVEKW=false    # Use Adaptative Kw depending on the eccentricity of each or
 
 # Region of mode searching
 growth_rate_min=0.01
-growth_rate_max=3.0
-pattern_speed_min=-3.0
-pattern_speed_max=3.0
+growth_rate_max=4.0
+pattern_speed_min=-4.0
+pattern_speed_max=4.0
 
 
 # Plotting of mode shape
-Lmax=1.5 #2.0
+Lmax=1.5
 
 
 cd ../code/total/

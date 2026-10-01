@@ -73,6 +73,8 @@ function fill_matrix_P_L_at_pq!(matrixP::Array{ComplexF64, 3}, matrixL::Array{Co
     tab_xi = tables_basis.tab_xi
     tab_R = tables_basis.tab_R
 
+    tab_w = tables_basis.tab_w
+
     tab_Unm = tables_basis.tab_Unm
     tab_d_Unm_dR = tables_basis.tab_d_Unm_dR
     tab_d2_Unm_dR2 = tables_basis.tab_d2_Unm_dR2
@@ -114,6 +116,7 @@ function fill_matrix_P_L_at_pq!(matrixP::Array{ComplexF64, 3}, matrixL::Array{Co
     for i=1:nbs
         xi = tab_xi[i]
         R = tab_R[i]
+        w = tab_w[i]
 
         Sigma0 = tab_Sigma0[i]
         dSigma0dR = tab_d_Sigma0_dR[i]
@@ -154,14 +157,14 @@ function fill_matrix_P_L_at_pq!(matrixP::Array{ComplexF64, 3}, matrixL::Array{Co
         dfdR = pref_p*exp_p* ((exp_p-2.0)*Sigma_exp_m_3*dSigma0dR* Dpm + Sigma_exp_m_2* dDpmdR)
         d2fdR2 = pref_p*exp_p* (((exp_p-2.0)*(exp_p-3)*Sigma_exp_m_4*dSigma0dR^2 + (exp_p-2)*Sigma_exp_m_3*d2Sigma0dR2)* Dpm + 2*(exp_p-2)*Sigma_exp_m_3*dSigma0dR* dDpmdR + Sigma_exp_m_2* d2DpmdR2)
         L .= pref2 .* d2fdR2 .+ pref1 .* dfdR .+ pref0 .* fR
-        matrixP[:, p+1, q+1] .+= (-2*pi*b^2) .* dxi/(1.0-xi)^2 .* L .* Uqm
+        matrixP[:, p+1, q+1] .+= w .* (-2*pi*b^2) .* 1.0/(1.0-xi)^2 .* L .* Uqm
 
         # Matrix L
         fR = Upm
         dfdR = dUpmdR
         d2fdR2 = d2UpmdR2
         L .= pref2 .* d2fdR2 .+ pref1 .* dfdR .+ pref0 .* fR
-        matrixL[:, p+1, q+1] .+= (-2*pi*b^2) .* dxi/(1.0-xi)^2 .* L .* Uqm
+        matrixL[:, p+1, q+1] .+=  w .* (-2*pi*b^2) .* 1.0/(1.0-xi)^2 .* L .* Uqm
 
     end
 
@@ -206,6 +209,8 @@ function fill_matrix_P_L_at_pq!(matrixP::Array{ComplexF64, 2}, matrixL::Array{Co
     tab_xi = tables_basis.tab_xi
     tab_R = tables_basis.tab_R
 
+    tab_w = tables_basis.tab_w
+
     tab_Unm = tables_basis.tab_Unm
     tab_d_Unm_dR = tables_basis.tab_d_Unm_dR
     tab_d2_Unm_dR2 = tables_basis.tab_d2_Unm_dR2
@@ -235,6 +240,7 @@ function fill_matrix_P_L_at_pq!(matrixP::Array{ComplexF64, 2}, matrixL::Array{Co
     for i=1:nbs
         xi = tab_xi[i]
         R = tab_R[i]
+        w = tab_w[i]
 
         Sigma0 = tab_Sigma0[i]
         dSigma0dR = tab_d_Sigma0_dR[i]
@@ -275,14 +281,14 @@ function fill_matrix_P_L_at_pq!(matrixP::Array{ComplexF64, 2}, matrixL::Array{Co
         dfdR = pref_p*exp_p* ((exp_p-2.0)*Sigma_exp_m_3*dSigma0dR* Dpm + Sigma_exp_m_2* dDpmdR)
         d2fdR2 = pref_p*exp_p* (((exp_p-2.0)*(exp_p-3)*Sigma_exp_m_4*dSigma0dR^2 + (exp_p-2)*Sigma_exp_m_3*d2Sigma0dR2)* Dpm + 2*(exp_p-2)*Sigma_exp_m_3*dSigma0dR* dDpmdR + Sigma_exp_m_2* d2DpmdR2)
         L = pref2 * d2fdR2 + pref1 * dfdR + pref0 * fR
-        matrixP[p+1, q+1] += (-2*pi*b^2) * dxi/(1.0-xi)^2 * L * Uqm
+        matrixP[p+1, q+1] += w * (-2*pi*b^2) * 1.0/(1.0-xi)^2 * L * Uqm
 
         # Matrix L
         fR = Upm
         dfdR = dUpmdR
         d2fdR2 = d2UpmdR2
         L = pref2 * d2fdR2 + pref1 * dfdR + pref0 * fR
-        matrixL[p+1, q+1] += (-2*pi*b^2) * dxi/(1.0-xi)^2 * L * Uqm
+        matrixL[p+1, q+1] += w * (-2*pi*b^2) * 1.0/(1.0-xi)^2 * L * Uqm
 
     end
 
@@ -344,6 +350,7 @@ function fill_matrix_P_L_opti!(
 
     tab_xi = tables_basis.tab_xi
     tab_R  = tables_basis.tab_R
+    tab_w = tables_basis.tab_w
 
     U      = tables_basis.tab_Unm
     dU     = tables_basis.tab_d_Unm_dR
@@ -379,6 +386,7 @@ function fill_matrix_P_L_opti!(
 
         xi = tab_xi[i]
         R  = tab_R[i]
+        w = tab_w[i]
 
         Sigma0      = tab_Sigma0[i]
         dSigma0dR   = tab_dSigma0dR[i]
@@ -412,7 +420,7 @@ function fill_matrix_P_L_opti!(
                 ((dSigma0dR*Omega0 + Sigma0*dOmega0dR)*Delta -
                 (Sigma0*Omega0)*dDeltadR)/(Delta^2)
 
-        weight = (-2*pi*b^2) * dxi/(1.0-xi)^2
+        weight = w * (-2*pi*b^2) * 1.0/(1.0-xi)^2
 
         for p in 1:nbasis
 
@@ -479,13 +487,15 @@ function PLPrecomp(tables_basis::TableBasis, matrix_arrays::MatrixArrays)
 
     tab_xi = tables_basis.tab_xi
     tab_Omega0 = matrix_arrays.tab_Omega0
+    tab_w = tables_basis.tab_w
 
     dxi = 2.0 / nbs
 
     weights = similar(tab_xi)
 
     @inbounds for i in 1:nbs
-        weights[i] = (-2π*b^2) * dxi / (1.0 - tab_xi[i])^2
+        w = tab_w[i]
+        weights[i] = w * (-2π*b^2) * 1.0 / (1.0 - tab_xi[i])^2
     end
 
     mOmega0 = m .* tab_Omega0

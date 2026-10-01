@@ -26,6 +26,7 @@ function generate_modes_total!()
     tables_basis = TableBasis(params_basis, m, nmax, nbxi,
                                 zeros(Float64, nbxi),
                                 zeros(Float64, nbxi),
+                                zeros(Float64, nbxi),
                                 zeros(Float64, nmax+1, nbxi),
                                 zeros(Float64, nmax+1, nbxi),
                                 zeros(Float64, nmax+1, nbxi),
@@ -179,6 +180,7 @@ function compute_dominant_modes_total!()
 
     params_basis = ParametersBasis(G, ac)
     tables_basis = TableBasis(params_basis, m, nmax, nbxi,
+                                zeros(Float64, nbxi),
                                 zeros(Float64, nbxi),
                                 zeros(Float64, nbxi),
                                 zeros(Float64, nmax+1, nbxi),

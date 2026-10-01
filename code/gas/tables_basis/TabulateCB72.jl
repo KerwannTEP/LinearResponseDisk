@@ -12,6 +12,8 @@ function fill_tables!(tables_basis::TableBasis)
     tab_xi = tables_basis.tab_xi
     tab_R = tables_basis.tab_R
 
+    tab_w = tables_basis.tab_w
+
     tab_phinl = zeros(Float64, nmax+1, 4, nbxi) # (n, l, xi) : l=m,m+1,m+2,m+3
     tab_r = zeros(Float64, nbxi)
 
@@ -19,12 +21,14 @@ function fill_tables!(tables_basis::TableBasis)
     # Compute phi_{nl}(r)
     dxi = 2.0/nbxi
     for ixi=1:nbxi
-        xi = -1.0 + dxi * (ixi-0.5)
+        xi = tab_xi_GL[ixi] #-1.0 + dxi * (ixi-0.5)
         r = sqrt((1+xi)/(1-xi)) # r = R/b
 
         tab_xi[ixi] = xi
         tab_r[ixi] = r
         tab_R[ixi] = r * b
+
+        tab_w[ixi] = tab_w_GL[ixi]
 
         # n=0
         phi = 1.0/sqrt(1+r^2) # Initialize at m=0
@@ -366,6 +370,8 @@ function fill_tables!(tables_basis::TableBasis, _tab_R::Array{Float64, 1})
     tab_xi = tables_basis.tab_xi
     tab_R = tables_basis.tab_R
 
+    tab_w = tables_basis.tab_w
+
     tab_phinl = zeros(Float64, nmax+1, 4, nbxi) # (n, l, xi) : l=m,m+1,m+2,m+3
     tab_r = zeros(Float64, nbxi)
 
@@ -380,6 +386,8 @@ function fill_tables!(tables_basis::TableBasis, _tab_R::Array{Float64, 1})
         tab_R[ixi] = R 
         tab_r[ixi] = r 
         tab_xi[ixi] = xi
+
+        tab_w[ixi] = dxi
 
 
         # n=0

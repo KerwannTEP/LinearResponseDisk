@@ -22,19 +22,19 @@ export OMP_NUM_THREADS=1
 export JULIA_NUM_THREADS=$SLURM_CPUS_PER_TASK
 
 
-HAS_GAS=true	    # Is there a gas component ?
+HAS_GAS=true        # Is there a gas component ?
 HAS_STARS=true      # Is there a stellar component ?
 
 G=1.0               # Gravitational constant
 M=1.0               # Total mass of the system
 a=1.0               # Characteristic length of the system
 m=2                 # Azimuthal number
-nmax=35             # Maximal radial number of the basis expansion
+nmax=45             # Maximal radial number of the basis expansion
 
 
 # Disk component
 eps0=0.1            # Strength of the pressure component in the gas disk (eps=0 : no pressure; eps=1 : no gravity)
-nbxi=1600           # Number of nodes for the xi-integration (radial integral)
+nbxi=100            # Number of nodes for the xi-integration (radial integral)
 
 
 # Stellar component

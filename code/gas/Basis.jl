@@ -36,6 +36,8 @@ struct TableBasis
     tab_xi::Array{Float64, 1}
     tab_R::Array{Float64, 1}
 
+    tab_w::Array{Float64, 1}
+
     tab_Unm::Array{Float64, 2}
     tab_d_Unm_dR::Array{Float64, 2}
     tab_d2_Unm_dR2::Array{Float64, 2}

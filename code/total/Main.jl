@@ -19,6 +19,8 @@ using HypergeometricFunctions
 using PolynomialRoots
 using DSP # For unwrapping angles
 
+using FastGaussQuadrature
+
 include("Args.jl")
 include("Multithreading.jl")
 include("Tools.jl")
