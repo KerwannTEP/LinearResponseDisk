@@ -143,6 +143,31 @@ function generate_modes_total_rotation!()
                                                                 FHT_even, tabaHcoef_even, tabωminωmax_even, params_even,
                                                                 FHT_odd, tabaHcoef_odd, tabωminωmax_odd, params_odd)
 
+        test_dSigma_R_total_rotation!(0.0, Rmax_DF, 50, 100, 100, omega_dominant, 
+                        model_gas, model_even, tables_basis, basis_even, matrix_arrays,
+                        distributionfunction_even, FHT_even, tabaHcoef_even, tabωminωmax_even, params_even, 
+                        distributionfunction_odd, FHT_odd, tabaHcoef_odd, tabωminωmax_odd, params_odd)
+
+
+        println("--------------------------------")
+        println("Computing delta F ...")
+        println("--------------------------------")
+
+        k1 = -1
+        nbR = 100
+        nbV = 100
+        plot_deltaFk_total_Ra_Va_rotation!(k1, Rmax_DF, nbR, nbV, omega_dominant, 
+                                    model_gas, model_even, tables_basis, basis_even, matrix_arrays, 
+                                    distributionfunction_even, FHT_even, tabaHcoef_even, tabωminωmax_even, params_even,
+                                    distributionfunction_odd, FHT_odd, tabaHcoef_odd, tabωminωmax_odd, params_odd)
+
+        nbR = 100
+        nbvR = 100
+        nbvphi = 100
+        plot_deltaF_total_R_vR_rotation!(phi_DF, Rmax_DF, nbR, nbvR, nbvphi, omega_dominant,
+                                    model_gas, model_even, tables_basis, basis_even, matrix_arrays, 
+                                    distributionfunction_even, FHT_even, tabaHcoef_even, tabωminωmax_even, params_even,
+                                    distributionfunction_odd, FHT_odd, tabaHcoef_odd, tabωminωmax_odd, params_odd)
 
     end
 

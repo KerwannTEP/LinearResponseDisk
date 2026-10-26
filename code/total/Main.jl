@@ -38,6 +38,8 @@ include("GenerateModes.jl")
 include("FindModesRotation.jl")
 include("ModeShapeRotation.jl")
 include("GenerateModesRotation.jl")
+include("DFShape.jl")
+include("DFShapeRotation.jl")
 
 
 const pos_threadid = get_pos_threadid()

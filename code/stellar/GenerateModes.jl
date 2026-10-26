@@ -93,13 +93,18 @@ function generate_modes_stellar!()
         plot_shape_modes_stellar!(Lmax, nbx, nby, omega_dominant, FHT_even, tabaHcoef_even, tabωminωmax_even, params_even)
 
 
+        test_dSigma_R!(0.0, Rmax_DF, 50, 100, 100, omega_dominant, 
+                        model_even, basis_even, distributionfunction_even, 
+                        FHT_even, tabaHcoef_even, tabωminωmax_even, params_even)
+
+
         println("--------------------------------")
         println("Computing delta F ...")
         println("--------------------------------")
 
         k1 = -1
-        nbR = 200
-        nbV = 200
+        nbR = 100
+        nbV = 100
         plot_deltaFk_stellar_Ra_Va!(k1, Rmax_DF, nbR, nbV, omega_dominant, 
                                     model_even, basis_even, distributionfunction_even, 
                                     FHT_even, tabaHcoef_even, tabωminωmax_even, params_even)
