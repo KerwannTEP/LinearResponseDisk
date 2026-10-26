@@ -127,6 +127,14 @@ tabargs = ArgParseSettings()
     help = "Radial extent of the plot for the mode shapes. Default: 2.0"
     arg_type = Float64
     default = 2.0
+    "--Rmax"
+    help = "Radial extent of the plot for the DF shape. Default: 5.0"
+    arg_type = Float64
+    default = 5.0
+    "--phi"
+    help = "Azimuthal angle of the plot for the DF shape. Default: 0.0"
+    arg_type = Float64
+    default = 0.0
 
 end
 parsed_args = parse_args(tabargs)
@@ -210,3 +218,7 @@ const pattern_speed_max = parsed_args["pattern_speed_max"]
 
 # Plotting of mode shape
 const Lmax = parsed_args["Lmax"]
+
+# Plotting of the DF shape
+const Rmax_DF =  parsed_args["Rmax"]
+const phi_DF = parsed_args["phi"]
