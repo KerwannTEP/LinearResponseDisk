@@ -39,7 +39,9 @@ pattern_speed_max=4.0
 
 
 # Plotting of mode shape
-Lmax=1.5
+Lmax=0.7
+Rmax=${Lmax}
+phi=0.0
 
 
 cd ../code/total/
@@ -53,4 +55,4 @@ julia -t 12 Main.jl --gas ${HAS_GAS} --stars ${HAS_STARS} --G ${G} --M ${M} \
                     --ADAPTIVEKW ${ADAPTIVEKW} \
                     --growth_rate_min ${growth_rate_min} --growth_rate_max ${growth_rate_max} \
                     --pattern_speed_min ${pattern_speed_min} --pattern_speed_max ${pattern_speed_max} \
-                    --Lmax ${Lmax}
+                    --Lmax ${Lmax} --Rmax ${Rmax} --phi ${phi}
