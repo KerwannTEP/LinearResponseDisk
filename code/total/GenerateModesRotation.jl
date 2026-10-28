@@ -26,6 +26,7 @@ function generate_modes_total_rotation!()
     tables_basis = TableBasis(params_basis, m, nmax, nbxi,
                                 zeros(Float64, nbxi),
                                 zeros(Float64, nbxi),
+                                zeros(Float64, nbxi),
                                 zeros(Float64, nmax+1, nbxi),
                                 zeros(Float64, nmax+1, nbxi),
                                 zeros(Float64, nmax+1, nbxi),
@@ -125,8 +126,8 @@ function generate_modes_total_rotation!()
                 label="Mode",
                 legend=true)
 
-        mkpath("data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
-        savefig(plt, "data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/angle_detE_eps_mode_total_alphaM_$(alphaM).pdf")
+        mkpath("data/figures/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+        savefig(plt, "data/figures/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/angle_detE_eps_mode_total_alphaM_$(alphaM).pdf")
             
         display(plt)
         readline()
@@ -135,22 +136,38 @@ function generate_modes_total_rotation!()
         println("Computing the shape of the modes ...")
         println("--------------------------------")
 
-        # Lmax = 0.75
+        nbx = 400
+        nby = 400
 
-        nbx = 100
-        nby = 100
-
-        ang_gas_max, ang_stellar_max = plot_shape_modes_total_rotation!(Lmax, nbx, nby, omega_dominant, model_gas, tables_basis, matrix_arrays,
+        plot_shape_modes_total_rotation!(Lmax, nbx, nby, omega_dominant, model_gas, tables_basis, matrix_arrays,
                                                                 FHT_even, tabaHcoef_even, tabωminωmax_even, params_even,
                                                                 FHT_odd, tabaHcoef_odd, tabωminωmax_odd, params_odd)
 
-        Rmin = 0.0
-        Rmax = Lmax * sqrt(2)
-        nbR = 200
+        test_dSigma_R_total_rotation!(0.0, Rmax_DF, 50, 100, 100, omega_dominant, 
+                        model_gas, model_even, tables_basis, basis_even, matrix_arrays,
+                        distributionfunction_even, FHT_even, tabaHcoef_even, tabωminωmax_even, params_even, 
+                        distributionfunction_odd, FHT_odd, tabaHcoef_odd, tabωminωmax_odd, params_odd)
 
-        plot_shape_radial_modes_total_rotation!(Rmin, Rmax, nbR, ang_gas_max, ang_stellar_max, omega_dominant, model_gas, tables_basis, matrix_arrays,
-                                    FHT_even, tabaHcoef_even, tabωminωmax_even, params_even,
-                                    FHT_odd, tabaHcoef_odd, tabωminωmax_odd, params_odd)
+
+        println("--------------------------------")
+        println("Computing delta F ...")
+        println("--------------------------------")
+
+        k1 = -1
+        nbR = 100
+        nbV = 100
+        plot_deltaFk_total_Ra_Va_rotation!(k1, Rmax_DF, nbR, nbV, omega_dominant, 
+                                    model_gas, model_even, tables_basis, basis_even, matrix_arrays, 
+                                    distributionfunction_even, FHT_even, tabaHcoef_even, tabωminωmax_even, params_even,
+                                    distributionfunction_odd, FHT_odd, tabaHcoef_odd, tabωminωmax_odd, params_odd)
+
+        nbR = 100
+        nbvR = 100
+        nbvphi = 100
+        plot_deltaF_total_R_vR_rotation!(phi_DF, Rmax_DF, nbR, nbvR, nbvphi, omega_dominant,
+                                    model_gas, model_even, tables_basis, basis_even, matrix_arrays, 
+                                    distributionfunction_even, FHT_even, tabaHcoef_even, tabωminωmax_even, params_even,
+                                    distributionfunction_odd, FHT_odd, tabaHcoef_odd, tabωminωmax_odd, params_odd)
 
     end
 
@@ -196,6 +213,7 @@ function compute_dominant_modes_total_rotation!()
 
     params_basis = ParametersBasis(G, ac)
     tables_basis = TableBasis(params_basis, m, nmax, nbxi,
+                                zeros(Float64, nbxi),
                                 zeros(Float64, nbxi),
                                 zeros(Float64, nbxi),
                                 zeros(Float64, nmax+1, nbxi),
@@ -296,15 +314,10 @@ function compute_dominant_modes_total_rotation!()
             println("Angular overlap angle : $(angle_shift*180/pi) °")
         end
 
-        # Lmax = 1.5
-        nbx = 200
-        nby = 200
+        nbx = 400
+        nby = 400
 
-        Rmin = 0.0
-        Rmax = Lmax * sqrt(2)
-        nbR = 200
-
-        @time gas_arm_width, stellar_arm_width = compute_arm_width_modes_total_rotation!(Lmax, nbx, nby, Rmin, Rmax, nbR, omega_dominant, model_gas, tables_basis, matrix_arrays,
+        @time gas_arm_width, stellar_arm_width = compute_arm_width_modes_total_rotation!(Lmax, nbx, nby, omega_dominant, model_gas, tables_basis, matrix_arrays,
                                                                         FHT_even, tabaHcoef_even, tabωminωmax_even, params_even,
                                                                         FHT_odd, tabaHcoef_odd, tabωminωmax_odd, params_odd)
 

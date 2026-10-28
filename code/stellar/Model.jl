@@ -39,13 +39,20 @@ function stellar_model_setup_even()
 
     distributionfunction = ToomreDisc(potential=model, mM=mM, G=G)
     dfname = "$(modelname)_m_$(mM)"
+    isVanishing = distributionfunction.isVanishing
+    println("isVanishingEven : $(isVanishing)")
+
+    # distributionfunction = ToomreDisc(model, mM, G, false, true)
+    # dfname = "$(modelname)_m_$(mM)"
+    # isVanishing = distributionfunction.isVanishing
+    # println("isVanishingEven : $(isVanishing)")
 
     # Parameter for thin-disc DF :
     # Does the DF vanishes smoothly for L<=0 (e.g., with F(L)->0 for L->0+ ) ?
     # isVanishing = true if it does 
     # isVanishing = false if it does not (e.g., it is smooth, and either even or odd w.r.t. Lz)
     # The Miyamoto (1971) DF is smooth and even, so this parameter is set to false
-    isVanishing = false
+    # isVanishing = false
 
     #####
     # Parameters
@@ -116,13 +123,23 @@ function stellar_model_setup_odd()
 
     distributionfunction = ToomreDiscOdd(potential=model, mM=mM, G=G)
     dfname = "$(modelname)_m_$(mM)"
+    isVanishing = distributionfunction.isVanishing
+    println("isVanishingOdd : $(isVanishing)")
+
+    # df_even = ToomreDisc(potential=model, mM=mM, G=G)
+
+    # aRot = 0.001 #0.005
+    # distributionfunction = ToomreDiscSmoothOdd(df_even=df_even, a=aRot, Lc=1.0)
+    # dfname = "$(modelname)_m_$(mM)"
+    # isVanishing = distributionfunction.isVanishing
+    # println("isVanishingOdd : $(isVanishing)")
 
     # Parameter for thin-disc DF :
     # Does the DF vanishes smoothly for L<=0 (e.g., with F(L)->0 for L->0+ ) ?
     # isVanishing = true if it does 
     # isVanishing = false if it does not (e.g., it is smooth, and either even or odd w.r.t. Lz)
     # The odd Miyamoto (1971) DF is smooth and odd, so this parameter is set to false
-    isVanishing = false
+    # isVanishing = false
 
     #####
     # Parameters

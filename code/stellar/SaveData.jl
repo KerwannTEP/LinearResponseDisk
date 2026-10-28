@@ -1,8 +1,8 @@
 function save_data_stellar!(omega::ComplexF64)
 
     # Save as hf5 file all data
-    mkpath("data/temp/stars/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
-    namefile = "data/temp/stars/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/omega_dominant_fstar_$(f_star)_fdisk_$(f_disk).hf5"
+    mkpath("data/temp/stars/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    namefile = "data/temp/stars/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/omega_dominant_fstar_$(f_star)_fdisk_$(f_disk).hf5"
 
     file = h5open(namefile, "w")
 
@@ -10,7 +10,7 @@ function save_data_stellar!(omega::ComplexF64)
     write(file, "a", ac)
     write(file, "M", Mtot)
     write(file, "f_disk", f_disk)
-    write(file, "eps", 0.0)
+    write(file, "eps0", 0.0)
     write(file, "Gamma", 0.0)
     write(file, "gamma", 0.0)
     write(file, "nbxi", 0.0)
@@ -42,8 +42,8 @@ end
 function save_mode_shape_stellar!(tabx::Array{Float64}, taby::Array{Float64}, tabxy::Array{Float64}, tabSigma::Array{Float64})
 
     # Save as hf5 file all data
-    mkpath("data/mode_shape/stars/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
-    namefile = "data/mode_shape/stars/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/mode_shape_fstar_$(f_star)_fdisk_$(f_disk).hf5"
+    mkpath("data/mode_shape/stars/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    namefile = "data/mode_shape/stars/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/mode_shape_fstar_$(f_star)_fdisk_$(f_disk).hf5"
 
 
     file = h5open(namefile, "w")
@@ -52,7 +52,7 @@ function save_mode_shape_stellar!(tabx::Array{Float64}, taby::Array{Float64}, ta
     write(file, "a", ac)
     write(file, "M", Mtot)
     write(file, "f_disk", f_disk)
-     write(file, "eps", 0.0)
+     write(file, "eps0", 0.0)
     write(file, "Gamma", 0.0)
     write(file, "gamma", 0.0)
     write(file, "nbxi", 0.0)

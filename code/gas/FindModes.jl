@@ -219,8 +219,8 @@ function plot_frequency_space_gas!(omegaReMin::Float64, omegaReMax::Float64, nbR
                 title=L"\log |\det (\mathbf{I} - \mathbf{M})|",
                 legend=true)
 
-    mkpath("data/figures/")
-    savefig(plt, "data/figures/logabs_detE_eps_gas.pdf")
+    mkpath("data/figures/gas/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    savefig(plt, "data/figures/gas/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/logabs_detE_eps_gas.pdf")
 
     display(plt)
     readline()
@@ -231,12 +231,34 @@ function plot_frequency_space_gas!(omegaReMin::Float64, omegaReMax::Float64, nbR
                 c=:hsv, linewidth=0, linecolor=:transparent,
                 legend=false)
             
-    mkpath("data/figures/")
-    savefig(plt, "data/figures/angle_detE_eps_gas.pdf")
+    mkpath("data/figures/gas/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    savefig(plt, "data/figures/gas/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/angle_detE_eps_gas.pdf")
 
     display(plt)
     readline()
 
-    return nothing
+
+    # Save as hf5 file
+    mkpath("data/data_freq_map/gas/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    namefile = "data/data_freq_map/gas/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/data_freq_map_fstar_$(f_star)_fdisk_$(f_disk).hf5"
+    file = h5open(namefile, "w")
+    tabOmega = zeros(Float64, nbomega, 2)
+    for index=1:nbomega
+        # index = iRe + (iIm-1)*nbRe
+        iIm = div(index-1, nbRe) + 1
+        iRe = index - (iIm-1)*nbRe
+
+        tabOmega[index, 1] = tabReOmega[iRe]
+        tabOmega[index, 2] = tabImOmega[iIm]
+
+    end
+    # Modes
+    write(file, "tabReOmega", collect(tabReOmega))
+    write(file, "tabImOmega", collect(tabImOmega))
+    write(file, "tabOmega", tabOmega)
+    write(file, "tabAngDet", tabAngDet)
+    close(file)
+
+    return plt
 
 end

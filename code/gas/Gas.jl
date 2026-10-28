@@ -1,3 +1,5 @@
+include("GaussLegendre.jl")
+
 include("Basis.jl")
 include("basis/CluttonBrock1972.jl")
 include("tables_basis/TabulateCB72.jl")

@@ -292,8 +292,8 @@ function plot_frequency_space_total_rotation(omegaReMin::Float64, omegaReMax::Fl
                 frame=:box,
                 legend=true)
 
-    mkpath("data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
-    savefig(plt, "data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/logabs_detE_eps_total_alphaM_$(alphaM).pdf")
+    mkpath("data/figures/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    savefig(plt, "data/figures/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/logabs_detE_eps_total_alphaM_$(alphaM).pdf")
 
     display(plt)
     readline()
@@ -306,8 +306,8 @@ function plot_frequency_space_total_rotation(omegaReMin::Float64, omegaReMax::Fl
                 frame=:box,
                 legend=false)
             
-    mkpath("data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
-    savefig(plt, "data/figures/total/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/angle_detE_eps_total_$(alphaM).pdf")
+    mkpath("data/figures/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    savefig(plt, "data/figures/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/angle_detE_eps_total_$(alphaM).pdf")
 
     display(plt)
     readline()

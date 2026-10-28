@@ -47,14 +47,10 @@ tabargs = ArgParseSettings()
     help = "Mass fraction of the disk in the total system. Default: 1.0"
     arg_type = Float64
     default = 1.0
-    "--eps"
+    "--eps0"
     help = "Strength of the pressure component of the gas disk. For a gas disk-only model, this equals the absolute value of the ratio of the internal energy over the total energy. Default: 0.1"
     arg_type = Float64
     default = 0.1
-    # "--eps0"
-    # help = "Strength of the pressure component of the gas disk. For a gas disk-only model, this equals the absolute value of the ratio of the internal energy over the total energy. Default: 0.1"
-    # arg_type = Float64
-    # default = 0.1
     "--Gamma"
     help = "Polytropic index for the disk component of the gas. Default: 4/3"
     arg_type = Float64
@@ -131,6 +127,14 @@ tabargs = ArgParseSettings()
     help = "Radial extent of the plot for the mode shapes. Default: 2.0"
     arg_type = Float64
     default = 2.0
+    "--Rmax"
+    help = "Radial extent of the plot for the DF shape. Default: 5.0"
+    arg_type = Float64
+    default = 5.0
+    "--phi"
+    help = "Azimuthal angle of the plot for the DF shape. Default: 0.0"
+    arg_type = Float64
+    default = 0.0
 
 end
 parsed_args = parse_args(tabargs)
@@ -169,12 +173,9 @@ const M_h = Mtot * (1.0 - f_disk)
 # const Mtot = M_d / f_disk
 # const M_h = Mtot - M_d
 
-const eps = parsed_args["eps"]
-const exp_polytrope = parsed_args["Gamma"]
-const pref_polytrope = (3 - 2*(1-f_star)*f_disk) * (G * Mtot) / (3 * exp_polytrope * ac) * eps / (M_g/(2*pi* ac^2))^(exp_polytrope-1)
-# const eps0 = parsed_args["eps0"]
-# const exp_polytrope = 4.0/3.0
-# const pref_polytrope = (G * Mtot) / (4.0 * ac) * eps0 / (Mtot/(2*pi* ac^2))^(1.0/3.0)
+const eps0 = parsed_args["eps0"]
+const exp_polytrope = 4.0/3.0
+const pref_polytrope = (G * Mtot) / (4.0 * ac) * eps0 / (Mtot/(2*pi* ac^2))^(1.0/3.0)
 const nbxi = parsed_args["nbxi"]
 
 
@@ -183,7 +184,7 @@ const nbxi = parsed_args["nbxi"]
 # @assert (f_disk >= 0.0) "ERROR : f_disk < 0.0"
 @assert (f_disk > 0.0) "ERROR : f_disk <= 0.0"
 @assert (f_disk <= 1.0) "ERROR : f_disk > 1.0"
-@assert (eps >= 0.0) "ERROR : eps < 0.0"
+@assert (0.0 <= eps0 <= 1.0) "ERROR : eps0 should be between 0.0 and 1.0"
 @assert (nbxi > 0) "ERROR : nxi <= 0"
 
 
@@ -217,3 +218,7 @@ const pattern_speed_max = parsed_args["pattern_speed_max"]
 
 # Plotting of mode shape
 const Lmax = parsed_args["Lmax"]
+
+# Plotting of the DF shape
+const Rmax_DF =  parsed_args["Rmax"]
+const phi_DF = parsed_args["phi"]

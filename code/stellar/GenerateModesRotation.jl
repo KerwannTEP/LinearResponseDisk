@@ -83,8 +83,8 @@ function generate_modes_stellar_rotation!()
                 label="Mode",
                 legend=true)
 
-        mkpath("data/figures/stars/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
-        savefig(plt, "data/figures/stars/eps_$(eps)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/angle_detE_eps_mode_stars_alphaM_$(alphaM).pdf")
+        mkpath("data/figures/stars/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+        savefig(plt, "data/figures/stars/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/angle_detE_eps_mode_stars_fstar_$(f_star)_fdisk_$(f_disk)_alphaM_$(alphaM).pdf")
             
         display(plt)
         readline()
@@ -95,11 +95,43 @@ function generate_modes_stellar_rotation!()
         println("--------------------------------")
 
 
-        nbx = 100
-        nby = 100
+        nbx = 400
+        nby = 400
 
         plot_shape_modes_stellar_rotation!(Lmax, nbx, nby, omega_dominant, FHT_even, tabaHcoef_even, tabωminωmax_even, params_even,
                                                                            FHT_odd, tabaHcoef_odd, tabωminωmax_odd, params_odd)
+
+
+        test_dSigma_R_rotation!(0.0, Rmax_DF, 50, 100, 100, omega_dominant, 
+                        model_even, basis_even, distributionfunction_even, 
+                        FHT_even, tabaHcoef_even, tabωminωmax_even, params_even,
+                        distributionfunction_odd, 
+                        FHT_odd, tabaHcoef_odd, tabωminωmax_odd, params_odd)
+
+
+        println("--------------------------------")
+        println("Computing delta F ...")
+        println("--------------------------------")
+
+        k1 = -1
+        nbR = 100
+        nbV = 100
+        plot_deltaFk_stellar_Ra_Va_rotation!(k1, Rmax_DF, nbR, nbV, omega_dominant, 
+                                    model_even, basis_even, distributionfunction_even, 
+                                    FHT_even, tabaHcoef_even, tabωminωmax_even, params_even,
+                                    distributionfunction_odd, 
+                                    FHT_odd, tabaHcoef_odd, tabωminωmax_odd, params_odd)
+
+        nbR = 100
+        nbvR = 100
+        nbvphi = 100
+        plot_deltaF_stellar_R_vR_rotation!(phi_DF, Rmax_DF, nbR, nbvR, nbvphi, omega_dominant,
+                                    model_even, basis_even, distributionfunction_even, 
+                                    FHT_even, tabaHcoef_even, tabωminωmax_even, params_even,
+                                    distributionfunction_odd, 
+                                    FHT_odd, tabaHcoef_odd, tabωminωmax_odd, params_odd)
+
+
     end
 
     println("--------------------------------")

@@ -27,6 +27,7 @@ function main()
     tables_basis = TableBasis(params_basis, m, nmax, nbxi,
                                 zeros(Float64, nbxi),
                                 zeros(Float64, nbxi),
+                                zeros(Float64, nbxi),
                                 zeros(Float64, nmax+1, nbxi),
                                 zeros(Float64, nmax+1, nbxi),
                                 zeros(Float64, nmax+1, nbxi),
