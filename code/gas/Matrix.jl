@@ -1,3 +1,10 @@
+# Index convention (Appendix A.1):
+#   P[p,q] = -2pi \int R dR  L_g[ gamma*Gamma*Sigma0^(Gamma-2) * D_q ] * U_p
+#   L[p,q] = -2pi \int R dR  L_g[ U_q ] * U_p
+# so that a_p = sum_q (P[p,q] + L[p,q]) a_q.
+# In the element-wise routines, L_g acts on the q-th basis function (D_q or U_q)
+# and U_p projects; the result is stored at [p+1, q+1].
+
 # Arrays of size nbxi
 mutable struct MatrixArrays
 
@@ -122,14 +129,14 @@ function fill_matrix_P_L_at_pq!(matrixP::Array{ComplexF64, 3}, matrixL::Array{Co
         dSigma0dR = tab_d_Sigma0_dR[i]
         d2Sigma0dR2 = tab_d2_Sigma0_dR2[i]
 
-        Uqm = tab_Unm[q+1, i]
-        Dpm = tab_Dnm[p+1, i]
-        dDpmdR = tab_d_Dnm_dR[p+1, i]
-        d2DpmdR2 = tab_d2_Dnm_dR2[p+1, i]
-
         Upm = tab_Unm[p+1, i]
-        dUpmdR = tab_d_Unm_dR[p+1, i]
-        d2UpmdR2 = tab_d2_Unm_dR2[p+1, i]
+        Dqm = tab_Dnm[q+1, i]
+        dDqmdR = tab_d_Dnm_dR[q+1, i]
+        d2DqmdR2 = tab_d2_Dnm_dR2[q+1, i]
+
+        Uqm = tab_Unm[q+1, i]
+        dUqmdR = tab_d_Unm_dR[q+1, i]
+        d2UqmdR2 = tab_d2_Unm_dR2[q+1, i]
 
         Sigma_exp_m_2 = tab_Sigma0_exp_m_2[i] #Sigma0^(exp_p-2)
         Sigma_exp_m_3 = tab_Sigma0_exp_m_3[i] #Sigma_exp_m_2/Sigma0
@@ -153,18 +160,18 @@ function fill_matrix_P_L_at_pq!(matrixP::Array{ComplexF64, 3}, matrixL::Array{Co
         pref0 .= (m^2) .* Sigma0 ./ (R^2 .* Delta) .+ (2.0*m) ./ (R .* tomega) .* ( (dSigma0dR .* Omega0 .+ Sigma0 .* dOmega0dR) .* Delta .- (Sigma0 .* Omega0) .* dDeltadR) ./ (Delta .* Delta)
 
         # Matrix P
-        fR = pref_p*exp_p * Sigma_exp_m_2 * Dpm
-        dfdR = pref_p*exp_p* ((exp_p-2.0)*Sigma_exp_m_3*dSigma0dR* Dpm + Sigma_exp_m_2* dDpmdR)
-        d2fdR2 = pref_p*exp_p* (((exp_p-2.0)*(exp_p-3)*Sigma_exp_m_4*dSigma0dR^2 + (exp_p-2)*Sigma_exp_m_3*d2Sigma0dR2)* Dpm + 2*(exp_p-2)*Sigma_exp_m_3*dSigma0dR* dDpmdR + Sigma_exp_m_2* d2DpmdR2)
+        fR = pref_p*exp_p * Sigma_exp_m_2 * Dqm
+        dfdR = pref_p*exp_p* ((exp_p-2.0)*Sigma_exp_m_3*dSigma0dR* Dqm + Sigma_exp_m_2* dDqmdR)
+        d2fdR2 = pref_p*exp_p* (((exp_p-2.0)*(exp_p-3)*Sigma_exp_m_4*dSigma0dR^2 + (exp_p-2)*Sigma_exp_m_3*d2Sigma0dR2)* Dqm + 2*(exp_p-2)*Sigma_exp_m_3*dSigma0dR* dDqmdR + Sigma_exp_m_2* d2DqmdR2)
         L .= pref2 .* d2fdR2 .+ pref1 .* dfdR .+ pref0 .* fR
-        matrixP[:, p+1, q+1] .+= w .* (-2*pi*b^2) .* 1.0/(1.0-xi)^2 .* L .* Uqm
+        matrixP[:, p+1, q+1] .+= w .* (-2*pi*b^2) .* 1.0/(1.0-xi)^2 .* L .* Upm
 
         # Matrix L
-        fR = Upm
-        dfdR = dUpmdR
-        d2fdR2 = d2UpmdR2
+        fR = Uqm
+        dfdR = dUqmdR
+        d2fdR2 = d2UqmdR2
         L .= pref2 .* d2fdR2 .+ pref1 .* dfdR .+ pref0 .* fR
-        matrixL[:, p+1, q+1] .+=  w .* (-2*pi*b^2) .* 1.0/(1.0-xi)^2 .* L .* Uqm
+        matrixL[:, p+1, q+1] .+=  w .* (-2*pi*b^2) .* 1.0/(1.0-xi)^2 .* L .* Upm
 
     end
 
@@ -246,14 +253,14 @@ function fill_matrix_P_L_at_pq!(matrixP::Array{ComplexF64, 2}, matrixL::Array{Co
         dSigma0dR = tab_d_Sigma0_dR[i]
         d2Sigma0dR2 = tab_d2_Sigma0_dR2[i]
 
-        Uqm = tab_Unm[q+1, i]
-        Dpm = tab_Dnm[p+1, i]
-        dDpmdR = tab_d_Dnm_dR[p+1, i]
-        d2DpmdR2 = tab_d2_Dnm_dR2[p+1, i]
-
         Upm = tab_Unm[p+1, i]
-        dUpmdR = tab_d_Unm_dR[p+1, i]
-        d2UpmdR2 = tab_d2_Unm_dR2[p+1, i]
+        Dqm = tab_Dnm[q+1, i]
+        dDqmdR = tab_d_Dnm_dR[q+1, i]
+        d2DqmdR2 = tab_d2_Dnm_dR2[q+1, i]
+
+        Uqm = tab_Unm[q+1, i]
+        dUqmdR = tab_d_Unm_dR[q+1, i]
+        d2UqmdR2 = tab_d2_Unm_dR2[q+1, i]
 
         Sigma_exp_m_2 = tab_Sigma0_exp_m_2[i] #Sigma0^(exp_p-2)
         Sigma_exp_m_3 = tab_Sigma0_exp_m_3[i] #Sigma_exp_m_2/Sigma0
@@ -277,18 +284,18 @@ function fill_matrix_P_L_at_pq!(matrixP::Array{ComplexF64, 2}, matrixL::Array{Co
         pref0 = (m^2) * Sigma0 / (R^2 * Delta) + (2.0*m) / (R * tomega) * ( (dSigma0dR * Omega0 + Sigma0 * dOmega0dR) * Delta - (Sigma0 * Omega0) * dDeltadR) / (Delta * Delta)
 
         # Matrix P
-        fR = pref_p*exp_p * Sigma_exp_m_2 * Dpm
-        dfdR = pref_p*exp_p* ((exp_p-2.0)*Sigma_exp_m_3*dSigma0dR* Dpm + Sigma_exp_m_2* dDpmdR)
-        d2fdR2 = pref_p*exp_p* (((exp_p-2.0)*(exp_p-3)*Sigma_exp_m_4*dSigma0dR^2 + (exp_p-2)*Sigma_exp_m_3*d2Sigma0dR2)* Dpm + 2*(exp_p-2)*Sigma_exp_m_3*dSigma0dR* dDpmdR + Sigma_exp_m_2* d2DpmdR2)
+        fR = pref_p*exp_p * Sigma_exp_m_2 * Dqm
+        dfdR = pref_p*exp_p* ((exp_p-2.0)*Sigma_exp_m_3*dSigma0dR* Dqm + Sigma_exp_m_2* dDqmdR)
+        d2fdR2 = pref_p*exp_p* (((exp_p-2.0)*(exp_p-3)*Sigma_exp_m_4*dSigma0dR^2 + (exp_p-2)*Sigma_exp_m_3*d2Sigma0dR2)* Dqm + 2*(exp_p-2)*Sigma_exp_m_3*dSigma0dR* dDqmdR + Sigma_exp_m_2* d2DqmdR2)
         L = pref2 * d2fdR2 + pref1 * dfdR + pref0 * fR
-        matrixP[p+1, q+1] += w * (-2*pi*b^2) * 1.0/(1.0-xi)^2 * L * Uqm
+        matrixP[p+1, q+1] += w * (-2*pi*b^2) * 1.0/(1.0-xi)^2 * L * Upm
 
         # Matrix L
-        fR = Upm
-        dfdR = dUpmdR
-        d2fdR2 = d2UpmdR2
+        fR = Uqm
+        dfdR = dUqmdR
+        d2fdR2 = d2UqmdR2
         L = pref2 * d2fdR2 + pref1 * dfdR + pref0 * fR
-        matrixL[p+1, q+1] += w * (-2*pi*b^2) * 1.0/(1.0-xi)^2 * L * Uqm
+        matrixL[p+1, q+1] += w * (-2*pi*b^2) * 1.0/(1.0-xi)^2 * L * Upm
 
     end
 
@@ -460,8 +467,9 @@ function fill_matrix_P_L_opti!(
     end
 
     # BLAS matrix multiplications
-    mul!(matrixP, LD, transpose(U))
-    mul!(matrixL, LU, transpose(U))
+    # P[p,q] = sum_i U[p,i] * LD[q,i] : L_g acts on the column index q, U on the row index p
+    mul!(matrixP, U, transpose(LD))
+    mul!(matrixL, U, transpose(LU))
 
     return nothing
 end
@@ -631,7 +639,8 @@ function fill_matrix_P_L_opti_2!(
         end
     end
 
-    mul!(matrixP, LD, transpose(U))
-    mul!(matrixL, LU, transpose(U))
+    # P[p,q] = sum_i U[p,i] * LD[q,i] : L_g acts on the column index q, U on the row index p
+    mul!(matrixP, U, transpose(LD))
+    mul!(matrixL, U, transpose(LU))
 
 end
