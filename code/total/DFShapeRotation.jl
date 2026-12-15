@@ -251,8 +251,8 @@ function plot_deltaF_total_R_vR_rotation!(phi::Float64, Rmax::Float64, nbR::Int6
 
     Rmin = 0.01
     Rmax = Rmax 
-    vRmin = -sqrt(-2*ψ(0.0, potential))
-    vRmax = sqrt(-2*ψ(0.0, potential))
+    vRmin = -0.5 #sqrt(-2*ψ(0.0, potential))
+    vRmax = 0.5 #sqrt(-2*ψ(0.0, potential))
 
     nbRvR = nbR * nbvR
 
@@ -465,11 +465,13 @@ function test_dSigma_R_total_rotation!(phi::Float64, Rmax::Float64, nbR::Int64, 
 
     potential = distributionfunction_even.potential
 
-    Rmin = 0.1
+    Rmin = 0.01
 
     tabR = range(Rmin, Rmax, length=nbR)
     tabSigma_basis = zeros(Float64, nbR)
     tabSigma_itg = zeros(Float64, nbR)
+
+    tabjR = zeros(Float64, nbR)
 
 
     println("--------------------------------")
@@ -527,6 +529,7 @@ function test_dSigma_R_total_rotation!(phi::Float64, Rmax::Float64, nbR::Int64, 
         dv, dχ = vesc/nbvR, 2π/nbvphi
 
         dSigma_tid = [0.0 + 0.0im for tid=1:Threads.nthreads()]
+        djR_tid = [0.0 + 0.0im for tid=1:Threads.nthreads()]
 
         Threads.@threads :static for index=1:nbvR * nbvphi
             # index-1 = (iv-1)*nbphi + (ic-1)
@@ -567,18 +570,85 @@ function test_dSigma_R_total_rotation!(phi::Float64, Rmax::Float64, nbR::Int64, 
                         distributionfunction_even, params_even, distributionfunction_odd)
 
             dSigma_tid[k] += v*dv*dχ * deltaF
+            djR_tid[k] += v*dv*dχ * vR * deltaF
         end
 
         tabSigma_itg[iR] = real(sum(dSigma_tid))   
+        tabjR[iR] = real(sum(djR_tid))   
         next!(prg) 
 
     end
 
 
-    plt = plot(tabR, [abs.(tabSigma_basis).+1e-12 abs.(tabSigma_itg).+1e-12], 
-                yaxis=:log10,
-                label=["Basis expansion" "DF integration"])
+    plt = plot(tabR, [(tabSigma_basis) (tabSigma_itg)], 
+                xlabel=L"R", ylabel=L"\delta \Sigma", 
+                xlims=(0.0, Rmax),
+                frame=:box,
+                label=["Basis expansion" "DF integration"],
+                title=L"\delta \Sigma" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i" * " at " * L"\phi=" * string(trunc(phi*180/pi, digits=3)) * " deg" )
+
+    plt2 = plot(tabR, [tabjR], 
+                # yaxis=:log10,
+                xlabel=L"R", ylabel=L"j_R", 
+                xlims=(0.0, Rmax),
+                frame=:box,
+                label=false,
+                title=L"j_R" * " for " * L"\omega=" * string(trunc(real(omega), digits=3)) * "+" * string(trunc(imag(omega), digits=3)) * "i" * " at " * L"\phi=" * string(trunc(phi*180/pi, digits=3)) * " deg" )
+
+
+    mkpath("data/figures/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    savefig(plt, "data/figures/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/deltaSigma_phi_$(phi).pdf")
+
+    mkpath("data/figures/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    savefig(plt2, "data/figures/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/j_R_phi_$(phi).pdf")
+
+
+    plt3a = plot(tabR, [tabSigma_basis],
+            ylabel=L"\delta \Sigma",
+            xlims=(0.0, Rmax),
+            xformatter=_->"",            # hide x tick labels on the upper panel
+            frame=:box,
+            label=false,
+            title=L"\delta \Sigma, \, j_R" * " for " * L"\omega=" *
+                  string(trunc(real(omega), digits=3)) * "+" *
+                  string(trunc(imag(omega), digits=3)) * "i" *
+                  " at " * L"\phi=" * string(trunc(phi*180/pi, digits=3)) * " deg")
+
+    plt3b = plot(tabR, tabjR,
+                xlabel=L"R", ylabel=L"j_R",
+                xlims=(0.0, Rmax),
+                frame=:box,
+                label=false)
+
+    plt3 = plot(plt3a, plt3b,
+            layout=grid(2, 1, heights=[0.6, 0.4]),
+            size=(600, 600),
+            link=:x,                      # share the x axis
+            margin=2Plots.mm)
+
+    mkpath("data/figures/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    savefig(plt3, "data/figures/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/deltaSigma_j_R_phi_$(phi).pdf")
+
+
+    # Save as hf5 file
+    mkpath("data/data_delta_F/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)")
+    namefile = "data/data_delta_F/total/eps0_$(eps0)/m_$(m)/mM_$(mM)/alpha_$(alphaM)/deltaSigma_j_R_phi_$(phi).hf5"
+    file = h5open(namefile, "w")
+
+    # Modes
+    write(file, "tabR", collect(tabR))
+    write(file, "tabSigma_basis", collect(tabSigma_basis))
+    write(file, "tabSigma_itg", tabSigma_itg)
+    write(file, "tabjR", tabjR)
+    close(file)
+
     display(plt)
+    readline()
+
+    display(plt2)
+    readline()
+
+    display(plt3)
     readline()
 
     return nothing
